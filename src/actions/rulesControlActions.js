@@ -1,3 +1,5 @@
+import { getLocalizedEntry } from "../constants/recognitionLanguages";
+
 export const toggleRule = (language, ruleName, params=null) => {
     return {
       type: 'TOGGLE_RULE',
@@ -14,9 +16,30 @@ export const setAutocorrect = (value) => ({
   payload: value
 })
 
-export const applyAutocorrect = () => ({
-  type: 'USE_AUTOCORRECT'
-})
+const escapeRegExp = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const applyAutocorrect = () => (dispatch, getState) => {
+  const { transcript, rulesControl } = getState();
+  let text = transcript.finalTranscript;
+
+  (getLocalizedEntry(rulesControl, transcript.currentRecognitionLanguage) || []).forEach((rule) => {
+    if (!rule.active) {
+      return;
+    }
+
+    const regex = new RegExp(
+      `(^|\\s)${escapeRegExp(rule.name)}(?=\\s|[.,!?;:]|$)`,
+      "gi"
+    );
+    text = text.replace(regex, (match, prefix) => `${prefix}${rule.symbol}`);
+  });
+
+  dispatch({
+    type: 'UPDATE_FINAL_TRANSCRIPT',
+    payload: text
+  });
+}
 
 export const addNewRule = (rule,language) => ({
   type: 'ADD_RULES',

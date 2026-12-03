@@ -6,22 +6,118 @@
   "copy_button_text": "Копіювати",
   "microphone_error_text": "Мікрофон недоступний. Будь ласка, перевірте налаштування мікрофона.",
   "text_copied_toast": "Текст скопійовано до буфера обміну",
-  "labelRecognition": "Мова розпізнавання мови",
+  "labelRecognition": "Мова розпізнавання мовлення",
   "languages": [
-    { "code": "en", "name": "Англійська" },
-    { "code": "uk-UA", "name": "Українська" },
-    { "code": "ru-RU", "name": "Російська" },
-    { "code": "es", "name": "Іспанська" },
-    { "code": "fr", "name": "Французька" },
-    { "code": "de", "name": "Німецька" },
-    { "code": "it", "name": "Італійська" },
-    { "code": "pt", "name": "Португальська" },
-    { "code": "zh-CN", "name": "Китайська (спрощена)" },
-    { "code": "ja", "name": "Японська" },
-    { "code": "ko", "name": "Корейська" }
+    {
+      "code": "en",
+      "name": "Англійська"
+    },
+    {
+      "code": "uk-UA",
+      "name": "Українська"
+    },
+    {
+      "code": "ru-RU",
+      "name": "Російська"
+    },
+    {
+      "code": "es",
+      "name": "Іспанська"
+    },
+    {
+      "code": "fr",
+      "name": "Французька"
+    },
+    {
+      "code": "de",
+      "name": "Німецька"
+    },
+    {
+      "code": "it",
+      "name": "Італійська"
+    },
+    {
+      "code": "pt",
+      "name": "Португальська"
+    },
+    {
+      "code": "zh-CN",
+      "name": "Китайська (спрощена)"
+    },
+    {
+      "code": "ja",
+      "name": "Японська"
+    },
+    {
+      "code": "ko",
+      "name": "Корейська"
+    }
   ],
   "button_select_all": "Вибрати все",
   "button_unselect_all": "Зняти вибір зі всіх",
   "rules_title": "Параметри",
-  "externalLink": "Відкривається внешній сайт."
+  "voice_undo_help_title": "Голосові команди",
+  "voice_undo_help_language": "Команди мають відповідати мові розпізнавання, а не мові інтерфейсу.",
+  "voice_undo_help_undo": "Приклади скасування",
+  "voice_undo_help_capitalize": "Приклади великої літери",
+  "voice_undo_help_custom": "Змініть команду скасування або введіть власне слово чи фразу.",
+  "voice_undo_help_universal": "«отмена», «undo», «cancel», «заглавное» і «capital» також працюють будь-якою мовою розпізнавання.",
+  "voice_undo_help_note": "Скасування видаляє останній закріплений фрагмент і не зупиняє розпізнавання.",
+  "voice_undo_command_placeholder": "Команда скасування",
+  "option_highlight_chunks": "Підсвітка фрагментів",
+  "hotkeys_button": "Клавіші",
+  "hotkeys_title": "Гарячі клавіші",
+  "hotkeys_enabled": "Увімкнути гарячі клавіші",
+  "hotkey_start_stop": "Старт / стоп",
+  "hotkey_reset": "Скинути текст",
+  "hotkey_undo": "Скасувати останній фрагмент",
+  "hotkey_copy": "Копіювати текст",
+  "hotkeys_note": "Комбінації використовують Ctrl+Shift. Скасування не зупиняє розпізнавання.",
+  "externalLink": "Відкривається зовнішній сайт.",
+  "option_auto_replace": "Автозаміна",
+  "apply_auto_replace_now": "Застосувати заміни до поточного тексту",
+  "auto_replace_help": "Коли увімкнено, вимовлені фрази нижче замінюються на відповідні символи під час диктування.",
+  "auto_replace_rules_label": "Правила автозаміни",
+  "auto_replace_on": "Увімк",
+  "auto_replace_off": "Вимк",
+  "add_rule": "Додати правило",
+  "highlight_chunks_help": "Візуально позначати нові фрагменти мовлення.",
+  "hotkeys_help": "Комбінації Ctrl+Shift для дій диктування.",
+  "hotkeys_configure": "Налаштувати",
+  "option_voice_commands": "Голосові команди",
+  "search_language": "Пошук мови",
+  "recognition_favorites": "Обране",
+  "recognition_all_languages": "Усі мови",
+  "no_languages_found": "Мови не знайдено",
+  "favorite_language": "Додати до обраного",
+  "unfavorite_language": "Прибрати з обраного",
+  "feedback_title": "Зворотний зв’язок",
+  "feedback_name": "Ім’я",
+  "feedback_email": "Email",
+  "feedback_message": "Повідомлення",
+  "feedback_send": "Надіслати",
+  "feedback_sending": "Надсилання...",
+  "feedback_success": "Повідомлення успішно надіслано.",
+  "feedback_error": "Не вдалося надіслати повідомлення. Повторіть спробу пізніше.",
+  "feedback_manual": "Або надішліть листа вручну на",
+  "menu_feedback": "Зворотний зв’язок",
+  "menu_about": "Про застосунок",
+  "menu_donation": "донат",
+  "about_title": "Про застосунок",
+  "about_intro": "Цей застосунок створено для ефективного й точного розпізнавання мовлення. Він перетворює вимовлені слова на текст у реальному часі.",
+  "about_features_title": "Можливості",
+  "about_feature_realtime": "Перетворення мовлення на текст у реальному часі",
+  "about_feature_languages": "Підтримка кількох мов розпізнавання",
+  "about_feature_interface": "Зручний інтерфейс",
+  "about_author_title": "Про автора",
+  "about_author_text": "Speak2Text розробив Петро Богуцький — розробник, який захоплюється створенням інноваційних і зручних цифрових рішень.",
+  "about_contact_text": "Ви можете зв’язатися з нами через форму зворотного зв’язку.",
+  "about_github_link": "GitHub автора",
+  "new_rule_description": "Опис",
+  "new_rule_replacement": "Заміна",
+  "save_button": "Зберегти",
+  "cancel_button": "Скасувати",
+  "speech_not_supported": "Розпізнавання мовлення не підтримується в цьому браузері.",
+  "interface_language": "Мова інтерфейсу",
+  "footer_author": "Зроблено Петром Богуцьким"
 }

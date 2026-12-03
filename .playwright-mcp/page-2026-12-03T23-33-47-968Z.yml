@@ -1,0 +1,189 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - img "Logo" [ref=e7]
+      - generic [ref=e8]: Speech Recognition
+    - generic [ref=e9]:
+      - button "Feedback" [ref=e10] [cursor=pointer]
+      - button "About" [ref=e11] [cursor=pointer]
+      - link "donation" [ref=e13] [cursor=pointer]:
+        - /url: https://www.buymeacoffee.com/bogutskii
+      - button "Interface language" [ref=e30] [cursor=pointer]:
+        - generic [ref=e31]: EN
+        - generic [aria-hidden] [ref=e32]: ▾
+  - generic [ref=e33]:
+    - generic [ref=e36]:
+      - button "Start" [ref=e37] [cursor=pointer]
+      - button "Reset" [ref=e38] [cursor=pointer]
+      - button "Copy" [ref=e39] [cursor=pointer]
+      - button "Recognition language" [ref=e41] [cursor=pointer]:
+        - generic [ref=e42]: Русский
+        - generic [aria-hidden] [ref=e43]: ▾
+    - generic [ref=e44]:
+      - textbox [ref=e47]
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - generic [ref=e51]:
+              - switch "Voice commands" [ref=e52] [cursor=pointer]
+              - button "Voice commands" [ref=e56]: "?"
+            - textbox "Undo command" [disabled] [ref=e57]: отмена
+          - generic [ref=e58]:
+            - switch "Highlight chunks" [ref=e60] [cursor=pointer]
+            - paragraph [ref=e64]: Visually mark newly added speech chunks.
+          - generic [ref=e65]:
+            - generic [ref=e66]:
+              - generic [aria-hidden] [ref=e67]: Ctrl
+              - generic [ref=e68]: Hotkeys
+            - paragraph [ref=e69]: Ctrl+Shift shortcuts for dictation actions.
+            - button "Configure" [ref=e70] [cursor=pointer]
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - switch "Auto-replace Off" [ref=e73] [cursor=pointer]:
+              - generic [ref=e76]:
+                - generic [ref=e77]: Auto-replace
+                - generic [ref=e78]: "Off"
+            - button "Apply replacements to current text" [disabled] [ref=e79]
+          - generic [ref=e83]: When enabled, spoken phrases below are replaced with their symbols during dictation.
+          - generic [ref=e84]:
+            - generic [ref=e85]: Replacement rules
+            - generic [ref=e86]:
+              - button "Select all" [ref=e87] [cursor=pointer]
+              - button "Unselect all" [ref=e88] [cursor=pointer]
+              - button "Add rule" [ref=e89] [cursor=pointer]: +
+          - generic:
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: запятая
+                - generic: ","
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: двоеточие
+                - generic: ":"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: точка с запятой
+                - generic: ;
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: восклицательный знак
+                - generic: "!"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: вопросительный знак
+                - generic: "?"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: многоточие
+                - generic: ...
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: точка
+                - generic: .
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: хэштег
+                - generic: "#"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: процент
+                - generic: "%"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: собачка
+                - generic: "@"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: знак доллара
+                - generic: $
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: открытая скобка
+                - generic: (
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: закрытая скобка
+                - generic: )
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: открытая квадратная
+                - generic: "["
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: закрытая квадратная
+                - generic: "]"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: знак плюс
+                - generic: +
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: знак минус
+                - generic: "-"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: звёздочка
+                - generic: "*"
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: косая черта
+                - generic: /
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: обратная косая
+                - generic: \
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: равно
+                - generic: =
+            - generic:
+              - generic:
+                - checkbox [disabled]
+              - generic:
+                - generic: амперсанд
+                - generic: "&"
+  - contentinfo [ref=e90]:
+    - generic [ref=e91]: Speak2Text
+    - generic [ref=e92]: v1.2.0

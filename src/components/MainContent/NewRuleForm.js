@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { connect } from "react-redux";
 import { addNewRule } from "../../actions/rulesControlActions";
-function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
+import { getLocalizedKey } from "../../constants/recognitionLanguages";
+function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage, rules, interfaceLanguage }) {
   const [ruleDescription, setRuleDescription] = useState("");
   const [replacement, setReplacement] = useState("");
 
@@ -17,7 +18,7 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
 
     addNewRule(
       { name, active: false, symbol },
-      currentRecognitionLanguage
+      getLocalizedKey(rules, currentRecognitionLanguage)
     );
     onClose(null);
   };
@@ -34,7 +35,7 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
             onChange={(e) => setRuleDescription(e.target.value)}
             required
           />
-          <label className="form-label">Description</label>
+          <label className="form-label">{interfaceLanguage.new_rule_description}</label>
         </div>
         <div className="input-container mb-0">
           <input
@@ -45,12 +46,12 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
             onChange={(e) => setReplacement(e.target.value)}
             required
           />
-          <label  className="form-label">Replacement</label>
+          <label className="form-label">{interfaceLanguage.new_rule_replacement}</label>
         </div>
         <div className="action-buttons mb-0">
           <input
             type="submit"
-            value="Save"
+            value={interfaceLanguage.save_button}
             className="glow-button regular mr-10"
           />
           <button
@@ -58,7 +59,7 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
             className="glow-button regular"
             onClick={() => onClose(null)}
           >
-            Cancel
+            {interfaceLanguage.cancel_button}
           </button>
         </div>
       </form>
@@ -68,6 +69,7 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
 const mapStateToProps = (state) => ({
   interfaceLanguage: state.transcript.interfaceLanguage,
   currentRecognitionLanguage: state.transcript.currentRecognitionLanguage,
+  rules: state.rulesControl,
 });
 
 const mapDispatchToProps = {

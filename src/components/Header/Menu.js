@@ -4,7 +4,7 @@ import Modal from "../Modal";
 import { ContactUs } from "./ContactUs";
 import LanguageInterfaceToggle from "./LanguageInterfaceToggle";
 import About from "./About";
-export const Menu = ({ externalLink }) => {
+export const Menu = ({ interfaceLanguage }) => {
     const [activeModal, setActiveModal] = useState(null);
 
     const openModal = modalName => {
@@ -18,10 +18,10 @@ export const Menu = ({ externalLink }) => {
     return (
         <div className="menu">
             <button className="button-30" onClick={() => openModal("contact")}>
-                Feedback
+                {interfaceLanguage.menu_feedback}
             </button>
             <button className="button-30" onClick={() => openModal("about")}>
-                About
+                {interfaceLanguage.menu_about}
             </button>
             <div className="tooltip">
                 <a
@@ -94,15 +94,15 @@ export const Menu = ({ externalLink }) => {
                             fill="#0D0C22"
                         ></path>
                     </svg>
-                    donation
+                    {interfaceLanguage.menu_donation}
                 </a>
-                <span className="tooltiptext">{externalLink || 'Opens external site.'}</span>
+                <span className="tooltiptext">{interfaceLanguage.externalLink}</span>
             </div>
             <LanguageInterfaceToggle />
             <Modal
                 isOpen={activeModal === "contact"}
                 onClose={closeModal}
-                children={<ContactUs />}
+                children={<ContactUs onClose={closeModal} />}
             />
             <Modal isOpen={activeModal === "about"}
                 onClose={closeModal}
@@ -113,6 +113,6 @@ export const Menu = ({ externalLink }) => {
 };
 
 const mapStateToProps = (state) => ({
-    externalLink: state.transcript.interfaceLanguage.externalLink,
+    interfaceLanguage: state.transcript.interfaceLanguage,
 });
 export default connect(mapStateToProps)(Menu);

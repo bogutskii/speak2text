@@ -8,6 +8,8 @@ import {
 const TranscriptTextArea = ({
   finalTranscript,
   interimTranscript,
+  transcriptSegments,
+  highlightSegmentsEnabled,
   updateFinalTranscript,
   updateInterimTranscript,
 }) => {
@@ -15,6 +17,10 @@ const TranscriptTextArea = ({
   const textAreaRef = useRef(null);
   const stickToBottomRef = useRef(true);
   const displayValue = finalTranscript + interimTranscript;
+  const shouldHighlightSegments =
+    highlightSegmentsEnabled &&
+    transcriptSegments.length > 0 &&
+    transcriptSegments.join("") === finalTranscript;
 
   const syncScroll = (scrollTop) => {
     if (highlightRef.current) {
@@ -65,7 +71,24 @@ const TranscriptTextArea = ({
         className="transcript-highlight"
         aria-hidden="true"
       >
-        {finalTranscript}
+        {shouldHighlightSegments
+          ? transcriptSegments.map((segment, index) => (
+              <span
+                key={index}
+                className={`transcript-segment ${
+                  index % 2 === 0
+                    ? "transcript-segment-even"
+                    : "transcript-segment-odd"
+                } ${
+                  index === transcriptSegments.length - 1
+                    ? "transcript-segment-latest"
+                    : ""
+                }`}
+              >
+                {segment}
+              </span>
+            ))
+          : finalTranscript}
         {interimTranscript && (
           <span className="interim-inline">{interimTranscript}</span>
         )}
@@ -86,6 +109,8 @@ const mapStateToProps = (state) => {
   return {
     finalTranscript: state.transcript.finalTranscript,
     interimTranscript: state.transcript.interimTranscript,
+    transcriptSegments: state.transcript.transcriptSegments,
+    highlightSegmentsEnabled: state.transcript.highlightSegmentsEnabled,
   };
 };
 

@@ -8,20 +8,116 @@
   "text_copied_toast": "Text copied to clipboard",
   "labelRecognition": "Recognition language",
   "languages": [
-    { "code": "en", "name": "English" },
-    { "code": "uk-UA", "name": "Ukrainian" },
-    { "code": "ru-RU", "name": "Russian" },
-    { "code": "es", "name": "Spanish" },
-    { "code": "fr", "name": "French" },
-    { "code": "de", "name": "German" },
-    { "code": "it", "name": "Italian" },
-    { "code": "pt", "name": "Portuguese" },
-    { "code": "zh-CN", "name": "Chinese (Simplified)" },
-    { "code": "ja", "name": "Japanese" },
-    { "code": "ko", "name": "Korean" }
+    {
+      "code": "en",
+      "name": "English"
+    },
+    {
+      "code": "uk-UA",
+      "name": "Ukrainian"
+    },
+    {
+      "code": "ru-RU",
+      "name": "Russian"
+    },
+    {
+      "code": "es",
+      "name": "Spanish"
+    },
+    {
+      "code": "fr",
+      "name": "French"
+    },
+    {
+      "code": "de",
+      "name": "German"
+    },
+    {
+      "code": "it",
+      "name": "Italian"
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese"
+    },
+    {
+      "code": "zh-CN",
+      "name": "Chinese (Simplified)"
+    },
+    {
+      "code": "ja",
+      "name": "Japanese"
+    },
+    {
+      "code": "ko",
+      "name": "Korean"
+    }
   ],
   "button_select_all": "Select all",
   "button_unselect_all": "Unselect all",
   "rules_title": "Options",
-  "externalLink": "Opens external site."
+  "voice_undo_help_title": "Voice commands",
+  "voice_undo_help_language": "Commands must match the selected recognition language, not the interface language.",
+  "voice_undo_help_undo": "Undo examples",
+  "voice_undo_help_capitalize": "Capitalize examples",
+  "voice_undo_help_custom": "Edit the undo command or enter your own word or phrase.",
+  "voice_undo_help_universal": "«отмена», «undo», «cancel», «заглавное» and «capital» also work in every recognition language.",
+  "voice_undo_help_note": "Undo removes the last finalized chunk and does not stop recognition.",
+  "voice_undo_command_placeholder": "Undo command",
+  "option_highlight_chunks": "Highlight chunks",
+  "hotkeys_button": "Hotkeys",
+  "hotkeys_title": "Keyboard shortcuts",
+  "hotkeys_enabled": "Enable shortcuts",
+  "hotkey_start_stop": "Start / stop",
+  "hotkey_reset": "Reset text",
+  "hotkey_undo": "Undo last chunk",
+  "hotkey_copy": "Copy text",
+  "hotkeys_note": "Shortcuts use Ctrl+Shift. Undo does not stop recognition.",
+  "externalLink": "Opens external site.",
+  "option_auto_replace": "Auto-replace",
+  "apply_auto_replace_now": "Apply replacements to current text",
+  "auto_replace_help": "When enabled, spoken phrases below are replaced with their symbols during dictation.",
+  "auto_replace_rules_label": "Replacement rules",
+  "auto_replace_on": "On",
+  "auto_replace_off": "Off",
+  "add_rule": "Add rule",
+  "highlight_chunks_help": "Visually mark newly added speech chunks.",
+  "hotkeys_help": "Ctrl+Shift shortcuts for dictation actions.",
+  "hotkeys_configure": "Configure",
+  "option_voice_commands": "Voice commands",
+  "search_language": "Search language",
+  "recognition_favorites": "Favorites",
+  "recognition_all_languages": "All languages",
+  "no_languages_found": "No languages found",
+  "favorite_language": "Add to favorites",
+  "unfavorite_language": "Remove from favorites",
+  "feedback_title": "Feedback",
+  "feedback_name": "Name",
+  "feedback_email": "Email",
+  "feedback_message": "Message",
+  "feedback_send": "Send",
+  "feedback_sending": "Sending...",
+  "feedback_success": "Feedback sent successfully.",
+  "feedback_error": "Could not send feedback. Please try again later.",
+  "feedback_manual": "Or email us manually at",
+  "menu_feedback": "Feedback",
+  "menu_about": "About",
+  "menu_donation": "donation",
+  "about_title": "About",
+  "about_intro": "This application is designed for efficient and accurate speech recognition. It allows users to convert spoken words into text in real time.",
+  "about_features_title": "Features",
+  "about_feature_realtime": "Real-time speech-to-text conversion",
+  "about_feature_languages": "Support for multiple recognition languages",
+  "about_feature_interface": "User-friendly interface",
+  "about_author_title": "About the author",
+  "about_author_text": "Speak2Text was developed by Petr Bogutskii, a software developer passionate about creating innovative and user-friendly digital solutions.",
+  "about_contact_text": "You can contact us through the feedback form.",
+  "about_github_link": "Follow on GitHub",
+  "new_rule_description": "Description",
+  "new_rule_replacement": "Replacement",
+  "save_button": "Save",
+  "cancel_button": "Cancel",
+  "speech_not_supported": "Speech recognition is not supported in this browser.",
+  "interface_language": "Interface language",
+  "footer_author": "Made by Petr Bogutskii"
 }

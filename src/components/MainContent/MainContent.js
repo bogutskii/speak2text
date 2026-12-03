@@ -4,11 +4,13 @@ import ButtonContainer from "./ButtonContainer";
 import SpeechRecognitionComponent from "./SpeechRecognitionComponent";
 import Toast from "./Toast";
 import RulesComponent from "./RulesComponent";
+import HotkeysListener from "./HotkeysListener";
 
 export const MainContent = () => {
     return (
-    <div>
+    <div className="main-content">
         <AudioVisualizer />
+        <HotkeysListener />
         <ButtonContainer />
         <Toast />
         <div className="recognition-container">

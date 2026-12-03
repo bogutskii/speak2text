@@ -6,22 +6,118 @@
   "copy_button_text": "Копировать",
   "microphone_error_text": "Микрофон недоступен. Пожалуйста, проверьте настройки микрофона.",
   "text_copied_toast": "Текст скопирован в буфер обмена",
-  "labelRecognition": "Язык распознавание речи",
+  "labelRecognition": "Язык распознавания речи",
   "languages": [
-    { "code": "en", "name": "Английский" },
-    { "code": "uk-UA", "name": "Украинский" },
-    { "code": "ru-RU", "name": "Русский" },
-    { "code": "es", "name": "Испанский" },
-    { "code": "fr", "name": "Французский" },
-    { "code": "de", "name": "Немецкий" },
-    { "code": "it", "name": "Итальянский" },
-    { "code": "pt", "name": "Португальский" },
-    { "code": "zh-CN", "name": "Китайский (упрощенный)" },
-    { "code": "ja", "name": "Японский" },
-    { "code": "ko", "name": "Корейский" }
+    {
+      "code": "en",
+      "name": "Английский"
+    },
+    {
+      "code": "uk-UA",
+      "name": "Украинский"
+    },
+    {
+      "code": "ru-RU",
+      "name": "Русский"
+    },
+    {
+      "code": "es",
+      "name": "Испанский"
+    },
+    {
+      "code": "fr",
+      "name": "Французский"
+    },
+    {
+      "code": "de",
+      "name": "Немецкий"
+    },
+    {
+      "code": "it",
+      "name": "Итальянский"
+    },
+    {
+      "code": "pt",
+      "name": "Португальский"
+    },
+    {
+      "code": "zh-CN",
+      "name": "Китайский (упрощенный)"
+    },
+    {
+      "code": "ja",
+      "name": "Японский"
+    },
+    {
+      "code": "ko",
+      "name": "Корейский"
+    }
   ],
   "button_select_all": "Выбрать все",
   "button_unselect_all": "Снять выбор со всех",
   "rules_title": "Параметры",
-  "externalLink": "Откроется внешний сайт."
+  "voice_undo_help_title": "Голосовые команды",
+  "voice_undo_help_language": "Команды должны соответствовать языку распознавания, а не языку интерфейса.",
+  "voice_undo_help_undo": "Примеры отмены",
+  "voice_undo_help_capitalize": "Примеры заглавной буквы",
+  "voice_undo_help_custom": "Измените команду отмены или введите своё слово или фразу.",
+  "voice_undo_help_universal": "«отмена», «undo», «cancel», «заглавное» и «capital» также работают на любом языке распознавания.",
+  "voice_undo_help_note": "Отмена удаляет последний закреплённый фрагмент и не останавливает распознавание.",
+  "voice_undo_command_placeholder": "Команда отмены",
+  "option_highlight_chunks": "Подсветка фрагментов",
+  "hotkeys_button": "Клавиши",
+  "hotkeys_title": "Горячие клавиши",
+  "hotkeys_enabled": "Включить горячие клавиши",
+  "hotkey_start_stop": "Старт / стоп",
+  "hotkey_reset": "Сбросить текст",
+  "hotkey_undo": "Отменить последний фрагмент",
+  "hotkey_copy": "Копировать текст",
+  "hotkeys_note": "Сочетания используют Ctrl+Shift. Отмена не останавливает распознавание.",
+  "externalLink": "Откроется внешний сайт.",
+  "option_auto_replace": "Автозамена",
+  "apply_auto_replace_now": "Применить замены к текущему тексту",
+  "auto_replace_help": "Когда включено, произнесённые фразы ниже заменяются на соответствующие символы во время диктовки.",
+  "auto_replace_rules_label": "Правила автозамены",
+  "auto_replace_on": "Вкл",
+  "auto_replace_off": "Выкл",
+  "add_rule": "Добавить правило",
+  "highlight_chunks_help": "Визуально отмечать новые фрагменты речи.",
+  "hotkeys_help": "Сочетания Ctrl+Shift для действий диктовки.",
+  "hotkeys_configure": "Настроить",
+  "option_voice_commands": "Голосовые команды",
+  "search_language": "Поиск языка",
+  "recognition_favorites": "Избранное",
+  "recognition_all_languages": "Все языки",
+  "no_languages_found": "Языки не найдены",
+  "favorite_language": "Добавить в избранное",
+  "unfavorite_language": "Убрать из избранного",
+  "feedback_title": "Обратная связь",
+  "feedback_name": "Имя",
+  "feedback_email": "Email",
+  "feedback_message": "Сообщение",
+  "feedback_send": "Отправить",
+  "feedback_sending": "Отправка...",
+  "feedback_success": "Фидбэк успешно отправлен.",
+  "feedback_error": "Не удалось отправить сообщение. Повторите попытку позже.",
+  "feedback_manual": "Или отправьте письмо вручную на",
+  "menu_feedback": "Обратная связь",
+  "menu_about": "О приложении",
+  "menu_donation": "донат",
+  "about_title": "О приложении",
+  "about_intro": "Это приложение создано для эффективного и точного распознавания речи. Оно преобразует произнесённые слова в текст в реальном времени.",
+  "about_features_title": "Возможности",
+  "about_feature_realtime": "Преобразование речи в текст в реальном времени",
+  "about_feature_languages": "Поддержка нескольких языков распознавания",
+  "about_feature_interface": "Удобный интерфейс",
+  "about_author_title": "Об авторе",
+  "about_author_text": "Speak2Text разработал Пётр Богуцкий — разработчик, который увлечён созданием инновационных и удобных цифровых решений.",
+  "about_contact_text": "Вы можете связаться с нами через форму обратной связи.",
+  "about_github_link": "GitHub автора",
+  "new_rule_description": "Описание",
+  "new_rule_replacement": "Замена",
+  "save_button": "Сохранить",
+  "cancel_button": "Отмена",
+  "speech_not_supported": "Распознавание речи не поддерживается в этом браузере.",
+  "interface_language": "Язык интерфейса",
+  "footer_author": "Сделано Петром Богуцким"
 }

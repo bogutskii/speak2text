@@ -1,7 +1,7 @@
 {
   "homepage": ".",
   "name": "speak2text",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "React app for converting speech to text",
   "scripts": {
     "start": "react-scripts start",

@@ -8,6 +8,15 @@ export const updateInterimTranscript = (interimTranscript) => ({
   payload: interimTranscript,
 });
 
+export const appendFinalTranscript = (segment) => ({
+  type: "APPEND_FINAL_TRANSCRIPT",
+  payload: segment,
+});
+
+export const undoLastTranscriptSegment = () => ({
+  type: "UNDO_LAST_TRANSCRIPT_SEGMENT",
+});
+
 export const setError = (error) => ({
   type: "SET_ERROR",
   payload: error,
@@ -28,6 +37,11 @@ export const setRecognitionLanguage = (language) => ({
   payload: language,
 });
 
+export const toggleRecognitionLanguageFavorite = (language) => ({
+  type: "TOGGLE_RECOGNITION_LANGUAGE_FAVORITE",
+  payload: language,
+});
+
 export const toggleListening = () => ({
   type: "TOGGLE_LISTENING",
 });
@@ -45,10 +59,61 @@ export const setAutocorrect = (value) => ({
   payload: value,
 });
 
+export const setVoiceUndoEnabled = (value) => ({
+  type: "SET_VOICE_UNDO_ENABLED",
+  payload: value,
+});
+
+export const setVoiceUndoCommand = (value) => ({
+  type: "SET_VOICE_UNDO_COMMAND",
+  payload: value,
+});
+
+export const setCapitalizeNext = (value) => ({
+  type: "SET_CAPITALIZE_NEXT",
+  payload: value,
+});
+
+export const setHighlightSegmentsEnabled = (value) => ({
+  type: "SET_HIGHLIGHT_SEGMENTS_ENABLED",
+  payload: value,
+});
+
+export const setHotkeysEnabled = (value) => ({
+  type: "SET_HOTKEYS_ENABLED",
+  payload: value,
+});
+
+export const updateHotkey = (actionName, updates) => ({
+  type: "UPDATE_HOTKEY",
+  payload: {
+    actionName,
+    updates,
+  },
+});
+
+export const copyTranscriptToClipboard = () => (dispatch, getState) => {
+  const text = getState().transcript.finalTranscript.trim();
+
+  navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      dispatch(setCopiedToClipboard(true));
+      setTimeout(() => dispatch(setCopiedToClipboard(false)), 1000);
+    })
+    .catch((err) => {
+      console.error("Ошибка при копировании текста: ", err);
+    });
+};
+
 export const loadLanguageFile = (language) => {
-  return (dispatch) => {
+  return (dispatch, getState) => {
     import(`../lang/translations_${language}.json`)
       .then((translationsModule) => {
+        if (getState().transcript.currentInterfaceLanguage !== language) {
+          return;
+        }
+
         dispatch({
           type: "SET_INTERFACE_LANGUAGE",
           payload: translationsModule.default || translationsModule,
