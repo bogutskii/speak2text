@@ -17,7 +17,7 @@ const LanguageRecognitionSelector = ({
       <select
         id="recognition-language-select"
         onChange={(e) => handleLanguageChange(e.target.value)}
-        value={recognitionLanguage[currentRecognitionLanguage]}
+        value={currentRecognitionLanguage}
       >
         {recognitionLanguage.map((lang) => (
           <option key={lang.code} value={lang.code}>

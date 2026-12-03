@@ -9,7 +9,14 @@ import {
 
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
-const recognition = new SpeechRecognition();
+const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+if (recognition) {
+  recognition.continuous = true;
+}
+
+const escapeRegExp = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function SpeechRecognitionComponent({
   updateFinalTranscript,
@@ -24,31 +31,40 @@ function SpeechRecognitionComponent({
   const handleResult = useCallback(
     (event) => {
       const filterByRule = (text) => {
-        rules[currentRecognitionLanguage].forEach((rule) => {
+        (rules[currentRecognitionLanguage] || []).forEach((rule) => {
           if (rule.active) {
             const regex = new RegExp(
-              `(^|(?<=\\s))${rule.name}(?=(\\s|\\.|\\;|$))`,
+              `(^|\\s)${escapeRegExp(rule.name)}(?=\\s|[.,!?;:]|$)`,
               "gi"
             );
-            text = text.replace(regex, rule.symbol);
+            text = text.replace(
+              regex,
+              (match, prefix) => `${prefix}${rule.symbol}`
+            );
           }
         });
         return text;
       };
+
+      let updatedFinalTranscript = finalTranscript;
+      let hasFinalResult = false;
 
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         const transcript = event.results[i][0].transcript;
         // updateInterimTranscript(transcript);
 
         if (event.results[i].isFinal) {
-          updateFinalTranscript(
-            finalTranscript + filterByRule(transcript) + " "
-          );
-          setMicrophoneError(false);
+          updatedFinalTranscript += `${filterByRule(transcript)} `;
+          hasFinalResult = true;
           // setTimeout(() => {
           //   updateInterimTranscript("");
           // }, 1000);
         }
+      }
+
+      if (hasFinalResult) {
+        updateFinalTranscript(updatedFinalTranscript);
+        setMicrophoneError(false);
       }
     },
     [
@@ -61,7 +77,7 @@ function SpeechRecognitionComponent({
   );
 
   const handleEnd = useCallback(() => {
-    if (isListening) {
+    if (isListening && recognition) {
       recognition.start();
     }
   }, [isListening]);
@@ -71,6 +87,10 @@ function SpeechRecognitionComponent({
   }, [setMicrophoneError]);
 
   useEffect(() => {
+    if (!recognition) {
+      return undefined;
+    }
+
     recognition.onresult = handleResult;
     recognition.onend = handleEnd;
     recognition.onnomatch = handleError;
@@ -85,13 +105,17 @@ function SpeechRecognitionComponent({
   }, [handleResult, handleEnd, handleError]);
 
   useEffect(() => {
+    if (!recognition) {
+      return;
+    }
+
     const startRecognition = () => {
       try {
         recognition.start();
       } catch (error) {}
     };
     if (isListening) {
-      if (recognition && recognition.abort) {
+      if (recognition.abort) {
         recognition.abort();
       }
       recognition.lang = currentRecognitionLanguage;
@@ -104,6 +128,11 @@ function SpeechRecognitionComponent({
   return (
     <div>
       <TranscriptTextArea />
+      {!recognition && (
+        <div className="microphone-error">
+          Speech recognition is not supported in this browser.
+        </div>
+      )}
       { <div className="interim-transcript">{interimTranscript}</div> }
     </div>
   );

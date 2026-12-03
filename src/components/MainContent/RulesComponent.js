@@ -3,7 +3,8 @@ import { connect } from "react-redux";
 import {
   toggleRule,
   setAutocorrect,
-  useAutocorrect,
+  applyAutocorrect,
+  setAllRules,
 } from "../../actions/rulesControlActions";
 import Modal from "../Modal";
 import { updateFinalTranscript } from "../../actions/transcriptActions";
@@ -17,9 +18,12 @@ const RulesComponent = ({
   setAutocorrect,
   updateFinalTranscript,
   finalTranscript,
-  useAutocorrect,
+  applyAutocorrect,
+  setAllRules,
 }) => {
   const [activeModal, setActiveModal] = useState(null);
+  const currentRules = rules[currentRecognitionLanguage] || [];
+
   const handleToggle = (language, ruleName, params) => {
     toggleRule(language, ruleName, params);
   };
@@ -33,15 +37,11 @@ const RulesComponent = ({
   };
 
   const selectAllRules = () => {
-    rules[currentRecognitionLanguage].forEach((rule) => {
-      handleToggle(currentRecognitionLanguage, rule.name, true);
-    });
+    setAllRules(currentRecognitionLanguage, true);
   };
 
   const deselectAllRules = () => {
-    rules[currentRecognitionLanguage].forEach((rule) => {
-      handleToggle(currentRecognitionLanguage, rule.name, false);
-    });
+    setAllRules(currentRecognitionLanguage, false);
   };
 
   const handleToggleAutocorrect = () => {
@@ -84,7 +84,7 @@ const RulesComponent = ({
           <div className="option-content">
             <span
               className="option-name glow-button todo"
-              onClick={useAutocorrect}
+              onClick={applyAutocorrect}
             >
               {"autocorrect"}
             </span>
@@ -97,7 +97,7 @@ const RulesComponent = ({
             </div>
           </div>
         </div>
-        {rules[currentRecognitionLanguage].map((rule) => (
+        {currentRules.map((rule) => (
           <div key={rule.name} className="option-item">
             <label className="option-label">
               <input
@@ -124,7 +124,7 @@ const RulesComponent = ({
       </div>
       <Modal
         isOpen={activeModal === "newRule"}
-        onClose={setActiveModal}
+        onClose={closeModal}
         children={<NewRuleForm onClose={closeModal} />}
       />
     </div>
@@ -143,7 +143,8 @@ const mapDispatchToProps = {
   toggleRule,
   updateFinalTranscript,
   setAutocorrect,
-  useAutocorrect,
+  applyAutocorrect,
+  setAllRules,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(RulesComponent);

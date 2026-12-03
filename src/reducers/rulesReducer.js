@@ -199,11 +199,29 @@ const rulesReducer = (state = initialRulesState, action) => {
             : rule
         ),
       };
-    case "ADD_RULES":
-      const newState = { ...state };
-      newState[action.payload.language].push(action.payload.rule);
-      console.log(newState);
-      return newState;
+    case "SET_ALL_RULES":
+      return {
+        ...state,
+        [action.payload.language]: (state[action.payload.language] || []).map(
+          (rule) => ({ ...rule, active: action.payload.active })
+        ),
+      };
+    case "ADD_RULES": {
+      const languageRules = state[action.payload.language] || [];
+      const ruleExists = languageRules.some(
+        (rule) =>
+          rule.name.toLowerCase() === action.payload.rule.name.toLowerCase()
+      );
+
+      if (ruleExists) {
+        return state;
+      }
+
+      return {
+        ...state,
+        [action.payload.language]: [...languageRules, action.payload.rule],
+      };
+    }
     default:
       return state;
   }

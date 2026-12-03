@@ -7,12 +7,16 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave({ rule: ruleDescription, replacement: replacement });
-  };
 
-  const onSave = () => {
+    const name = ruleDescription.trim();
+    const symbol = replacement.trim();
+
+    if (!name || !symbol) {
+      return;
+    }
+
     addNewRule(
-      { name: ruleDescription, active: false, symbol: replacement },
+      { name, active: false, symbol },
       currentRecognitionLanguage
     );
     onClose(null);
@@ -48,7 +52,6 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage }) {
             type="submit"
             value="Save"
             className="glow-button regular mr-10"
-            onClick={onSave}
           />
           <button
             type="button"

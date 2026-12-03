@@ -12,10 +12,33 @@ const AudioVisualizer = ({ isListening }) => {
 
   useEffect(() => {
     let animationFrameId;
+    let cancelled = false;
+    let lastVolumeUpdate = 0;
+
+    const cleanupMicrophone = () => {
+      if (sourceRef.current) {
+        sourceRef.current.disconnect();
+        sourceRef.current = null;
+      }
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+        mediaStreamRef.current = null;
+      }
+    };
 
     const setupMicrophone = async () => {
       try {
         const mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        if (cancelled) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+
         mediaStreamRef.current = mediaStream;
 
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -44,39 +67,28 @@ const AudioVisualizer = ({ isListening }) => {
       }
       animationFrameId = requestAnimationFrame(draw);
       analyserRef.current.getByteFrequencyData(dataArrayRef.current);
-      let sum = dataArrayRef.current.reduce((a, b) => a + b, 0);
-      let average = sum / dataArrayRef.current.length;
-      setVolume(average / 80.0);
+      const sum = dataArrayRef.current.reduce((a, b) => a + b, 0);
+      const average = sum / dataArrayRef.current.length;
+      const now = performance.now();
+
+      if (now - lastVolumeUpdate >= 50) {
+        setVolume(average / 80.0);
+        lastVolumeUpdate = now;
+      }
     };
 
     if (isListening) {
       setupMicrophone();
     } else {
-      if (sourceRef.current) {
-        sourceRef.current.disconnect();
-        sourceRef.current = null;
-      }
-      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-        audioContextRef.current.close();
-        audioContextRef.current = null;
-      }
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-        mediaStreamRef.current = null;
-      }
+      cleanupMicrophone();
     }
 
     return () => {
+      cancelled = true;
       if (animationFrameId) {
         cancelAnimationFrame(animationFrameId);
       }
-      if (sourceRef.current) sourceRef.current.disconnect();
-      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-        audioContextRef.current.close();
-      }
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-      }
+      cleanupMicrophone();
     };
   }, [isListening]);
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
-  setInterfaceLanguage,
   setCurrentInterface,
   loadLanguageFile,
 } from '../../actions/transcriptActions';
@@ -19,7 +18,6 @@ const LanguageInterfaceToggle = () => {
     const selectedValue = event.target.value;
     if (selectedLanguage !== selectedValue) {
       setSelectedLanguage(selectedValue);
-      dispatch(setInterfaceLanguage(selectedValue));
       dispatch(loadLanguageFile(selectedValue));
       dispatch(setCurrentInterface(selectedValue));
     }

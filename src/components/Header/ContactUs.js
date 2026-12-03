@@ -49,7 +49,7 @@ export const ContactUs = () => {
 
     emailjs
       .sendForm(
-        "service_s90ifjd",
+        "service_6ty0ewo",
         "template_mz6bf2d",
         form.current,
         "3ud4mthkwWMTWYacT"
@@ -103,7 +103,7 @@ export const ContactUs = () => {
             <div className="input-container">
               <textarea
                 name="message"
-                className={`form-textarea${!isMessageValid ? "invalid" : ""}`}
+                className={`form-textarea${!isMessageValid ? " invalid" : ""}`}
                 value={userMessage}
                 onChange={handleSetUserMessage}
                 required

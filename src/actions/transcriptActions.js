@@ -28,9 +28,8 @@ export const setRecognitionLanguage = (language) => ({
   payload: language,
 });
 
-export const toggleListening = (isListening) => ({
+export const toggleListening = () => ({
   type: "TOGGLE_LISTENING",
-  payload: isListening,
 });
 
 export const resetTranscript = () => ({
@@ -49,10 +48,10 @@ export const setAutocorrect = (value) => ({
 export const loadLanguageFile = (language) => {
   return (dispatch) => {
     import(`../lang/translations_${language}.json`)
-      .then((translations) => {
+      .then((translationsModule) => {
         dispatch({
           type: "SET_INTERFACE_LANGUAGE",
-          payload: translations,
+          payload: translationsModule.default || translationsModule,
         });
       })
       .catch((error) => {
