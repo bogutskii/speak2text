@@ -13,6 +13,7 @@ const recognition = SpeechRecognition ? new SpeechRecognition() : null;
 
 if (recognition) {
   recognition.continuous = true;
+  recognition.interimResults = true;
 }
 
 const escapeRegExp = (value) =>
@@ -23,7 +24,6 @@ function SpeechRecognitionComponent({
   updateInterimTranscript,
   setMicrophoneError,
   isListening,
-  interimTranscript,
   finalTranscript,
   currentRecognitionLanguage,
   rules,
@@ -47,7 +47,9 @@ function SpeechRecognitionComponent({
       };
 
       let updatedFinalTranscript = finalTranscript;
+      let currentInterimTranscript = "";
       let hasFinalResult = false;
+      let hasInterimResult = false;
 
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         const transcript = event.results[i][0].transcript;
@@ -59,6 +61,9 @@ function SpeechRecognitionComponent({
           // setTimeout(() => {
           //   updateInterimTranscript("");
           // }, 1000);
+        } else {
+          currentInterimTranscript += transcript;
+          hasInterimResult = true;
         }
       }
 
@@ -66,9 +71,16 @@ function SpeechRecognitionComponent({
         updateFinalTranscript(updatedFinalTranscript);
         setMicrophoneError(false);
       }
+
+      if (hasInterimResult) {
+        updateInterimTranscript(currentInterimTranscript);
+      } else if (hasFinalResult) {
+        updateInterimTranscript("");
+      }
     },
     [
       updateFinalTranscript,
+      updateInterimTranscript,
       finalTranscript,
       setMicrophoneError,
       currentRecognitionLanguage,
@@ -133,7 +145,6 @@ function SpeechRecognitionComponent({
           Speech recognition is not supported in this browser.
         </div>
       )}
-      { <div className="interim-transcript">{interimTranscript}</div> }
     </div>
   );
 }
@@ -141,7 +152,6 @@ function SpeechRecognitionComponent({
 const mapStateToProps = (state) => ({
   isListening: state.transcript.isListening,
   microphoneError: state.transcript.microphoneError,
-  interimTranscript: state.transcript.interimTranscript,
   finalTranscript: state.transcript.finalTranscript,
   currentRecognitionLanguage: state.transcript.currentRecognitionLanguage,
   rules: state.rulesControl,
