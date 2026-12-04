@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 
-const InfoTooltip = ({ items, className = "" }) => {
+const InfoTooltip = ({ items, className = "", ariaLabel, children }) => {
   const [isPinned, setIsPinned] = useState(false);
   const contentItems = (Array.isArray(items) ? items : [items]).filter(Boolean);
 
-  if (contentItems.length === 0) {
+  if (contentItems.length === 0 && !children) {
     return null;
   }
 
@@ -12,7 +12,7 @@ const InfoTooltip = ({ items, className = "" }) => {
     <button
       type="button"
       className={`info-tooltip ${isPinned ? "is-open" : ""} ${className}`}
-      aria-label={contentItems.join(" ")}
+      aria-label={ariaLabel || contentItems.filter((item) => typeof item === "string").join(" ")}
       aria-expanded={isPinned}
       onClick={(event) => {
         event.stopPropagation();
@@ -34,6 +34,7 @@ const InfoTooltip = ({ items, className = "" }) => {
             {item}
           </span>
         ))}
+        {children}
       </span>
     </button>
   );

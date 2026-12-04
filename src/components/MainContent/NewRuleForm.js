@@ -17,7 +17,7 @@ function NewRuleForm({ addNewRule, onClose, currentRecognitionLanguage, rules, i
     }
 
     addNewRule(
-      { name, active: false, symbol },
+      { name, active: true, symbol },
       getLocalizedKey(rules, currentRecognitionLanguage)
     );
     onClose(null);

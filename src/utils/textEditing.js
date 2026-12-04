@@ -109,10 +109,6 @@ export const findTextEdits = (text, segments) => {
   const edits = [];
 
   positionedSegments.forEach((segment) => {
-    if (segment.source !== "dictation") {
-      return;
-    }
-
     punctuationBeforePattern.lastIndex = 0;
     let match;
 
@@ -200,11 +196,7 @@ export const findTextEdits = (text, segments) => {
   positionedSegments.forEach((segment, index) => {
     const nextSegment = positionedSegments[index + 1];
 
-    if (
-      segment.source !== "dictation" ||
-      !nextSegment ||
-      nextSegment.source !== "dictation"
-    ) {
+    if (!nextSegment) {
       return;
     }
 
@@ -238,12 +230,15 @@ export const findTextEdits = (text, segments) => {
 
   const lastSegment = positionedSegments[positionedSegments.length - 1];
 
-  if (lastSegment && lastSegment.source === "dictation") {
+  if (lastSegment) {
     const coreEnd =
       lastSegment.start + lastSegment.text.replace(/[\s]+$/u, "").length;
     const coreText = text.slice(lastSegment.start, coreEnd);
 
-    if (coreText && alphaNumericEndPattern.test(coreText)) {
+    if (
+      coreText &&
+      alphaNumericEndPattern.test(coreText)
+    ) {
       addEdit(
         edits,
         createEdit({

@@ -1,0 +1,2 @@
+[      56ms] [WARNING] Manifest: property 'start_url' ignored, should be same origin as document. @ http://localhost:3002/manifest.json:1
+[     122ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:3002/static/js/bundle.js:39904

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { connect } from "react-redux";
 import {
   updateFinalTranscript,
@@ -77,6 +77,7 @@ const TranscriptTextArea = ({
   transcriptSegments,
   highlightSegmentsEnabled,
   highlightContrastEnabled,
+  caretVisible,
   editorialEditPreview,
   updateFinalTranscript,
   updateInterimTranscript,
@@ -86,6 +87,7 @@ const TranscriptTextArea = ({
   const stickToBottomRef = useRef(true);
   const programmaticScrollRef = useRef(false);
   const previewScrollBackupRef = useRef(null);
+  const [isTextAreaFocused, setIsTextAreaFocused] = useState(false);
   const displayValue = finalTranscript + interimTranscript;
   const segmentsMatchTranscript =
     transcriptSegments.length > 0 &&
@@ -271,6 +273,9 @@ const TranscriptTextArea = ({
         {interimTranscript && (
           <span className="interim-inline">{interimTranscript}</span>
         )}
+        {caretVisible && isListening && !isTextAreaFocused && (
+          <span className="transcript-caret" aria-hidden="true" />
+        )}
       </div>
       <textarea
         ref={textAreaRef}
@@ -279,6 +284,8 @@ const TranscriptTextArea = ({
         value={displayValue}
         onChange={textAreaOnChange}
         onScroll={handleScroll}
+        onFocus={() => setIsTextAreaFocused(true)}
+        onBlur={() => setIsTextAreaFocused(false)}
       />
     </div>
   );
@@ -292,6 +299,7 @@ const mapStateToProps = (state) => {
     transcriptSegments: state.transcript.transcriptSegments,
     highlightSegmentsEnabled: state.transcript.highlightSegmentsEnabled,
     highlightContrastEnabled: state.transcript.highlightContrastEnabled,
+    caretVisible: state.transcript.caretVisible,
   editorialEditPreview: state.transcript.editorialEditPreview,
   };
 };

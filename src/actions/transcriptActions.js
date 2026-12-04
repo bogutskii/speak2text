@@ -109,6 +109,11 @@ export const setHighlightContrastEnabled = (value) => ({
   payload: value,
 });
 
+export const setCaretVisibility = (value) => ({
+  type: "SET_CARET_VISIBILITY",
+  payload: value,
+});
+
 export const updateHotkey = (actionName, updates) => ({
   type: "UPDATE_HOTKEY",
   payload: {

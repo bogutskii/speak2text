@@ -4,7 +4,7 @@ import "./App.css";
 import Header from "./Header/Header";
 import MainContent from "./MainContent/MainContent";
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "26.12.3.1";
 
 function App() {
   const footerAuthor = useSelector(

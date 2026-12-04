@@ -180,6 +180,7 @@ const initialState = {
   capitalizeNext: false,
   highlightSegmentsEnabled: false,
   highlightContrastEnabled: false,
+  caretVisible: true,
   hotkeys: persistedHotkeys,
   transcriptSegments: [],
   transcriptUndoStack: [],
@@ -371,6 +372,8 @@ const transcriptReducer = (state = initialState, action) => {
       return { ...state, highlightSegmentsEnabled: action.payload };
     case "SET_HIGHLIGHT_CONTRAST_ENABLED":
       return { ...state, highlightContrastEnabled: action.payload };
+    case "SET_CARET_VISIBILITY":
+      return { ...state, caretVisible: action.payload };
     case "UPDATE_HOTKEY": {
       const { actionName, updates } = action.payload;
 

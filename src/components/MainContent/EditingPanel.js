@@ -90,6 +90,19 @@ const EditingPanel = ({
     }
   }, [finalTranscript]);
 
+  // Reset dismissed suggestions when new text is pasted into the transcript
+  useEffect(() => {
+    const handlePaste = () => {
+      setSkippedEdits([]);
+    };
+
+    window.addEventListener("paste", handlePaste);
+
+    return () => {
+      window.removeEventListener("paste", handlePaste);
+    };
+  }, []);
+
   const showEditPreview = (edit) => {
     setEditorialEditPreview({
       key: edit.key,
@@ -155,15 +168,9 @@ const EditingPanel = ({
     );
   };
 
-  const skipCurrentEdit = () => {
-    if (!currentEdit) {
-      return;
-    }
-
+  const recheckEdits = () => {
     clearEditPreview();
-    setSkippedEdits((currentEdits) =>
-      [...currentEdits, currentEdit].slice(-100)
-    );
+    setSkippedEdits([]);
   };
 
   return (
@@ -182,13 +189,16 @@ const EditingPanel = ({
             {visibleEdits.length > 0 && (
               <span className="editing-count">{visibleEdits.length}</span>
             )}
-            <span
-              className={`editing-chevron ${isOpen ? "is-open" : ""}`}
-              aria-hidden="true"
-            >
-              ⌄
-            </span>
           </span>
+        </button>
+        <button
+          type="button"
+          className="editing-recheck-button"
+          title={interfaceLanguage.editor_recheck_hint}
+          disabled={!finalTranscript}
+          onClick={recheckEdits}
+        >
+          ⟳ {interfaceLanguage.editor_recheck}
         </button>
         <InfoTooltip
           items={[
@@ -196,50 +206,32 @@ const EditingPanel = ({
             interfaceLanguage.editor_manual_protected,
           ]}
         />
+        <button
+          type="button"
+          className="accordion-chevron-button"
+          aria-label={interfaceLanguage.editor_title}
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((currentValue) => !currentValue)}
+        >
+          <span
+            className={`editing-chevron ${isOpen ? "is-open" : ""}`}
+            aria-hidden="true"
+          >
+            ⌄
+          </span>
+        </button>
       </div>
       {isOpen && (
         <div className="editing-panel-content">
           {currentEdit ? (
             <>
-              <div
-                className="editing-current"
-                onMouseEnter={() => showEditPreview(currentEdit)}
-                onMouseLeave={clearEditPreview}
-              >
-                <span className="editing-type">
-                  {
-                    interfaceLanguage[
-                      editTypeTranslationKeys[currentEdit.type]
-                    ]
-                  }
-                </span>
-                <span className="editing-diff">
-                  <code>{formatEditValue(currentEdit.before)}</code>
-                  <span aria-hidden="true">→</span>
-                  <code>{formatEditValue(currentEdit.after)}</code>
-                </span>
-              </div>
               <div className="editing-actions">
-                <button
-                  type="button"
-                  className="feature-secondary-button"
-                  onClick={() => applyEdit(currentEdit)}
-                >
-                  {interfaceLanguage.editor_apply_next}
-                </button>
                 <button
                   type="button"
                   className="feature-secondary-button editing-apply-all"
                   onClick={applyAllEdits}
                 >
                   {interfaceLanguage.editor_apply_all}
-                </button>
-                <button
-                  type="button"
-                  className="feature-secondary-button editing-skip"
-                  onClick={skipCurrentEdit}
-                >
-                  {interfaceLanguage.editor_skip_next}
                 </button>
                 <button
                   type="button"

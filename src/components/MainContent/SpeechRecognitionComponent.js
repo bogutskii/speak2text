@@ -30,6 +30,8 @@ if (recognition) {
   recognition.interimResults = true;
 }
 
+const PAUSE_FINALIZE_TIMEOUT_MS = 750;
+
 const escapeRegExp = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -120,6 +122,28 @@ const createVoiceCommandRegex = (command) => {
     `(^|\\s)(${commandPattern})(?=\\s|[\\p{P}\\p{S}]|$)`,
     "iu"
   );
+};
+
+const stripConsumedInterimCommand = (transcript, consumedCommand) => {
+  if (!consumedCommand?.command) {
+    return transcript;
+  }
+
+  const match = createVoiceCommandRegex(consumedCommand.command).exec(transcript);
+
+  if (!match) {
+    return transcript;
+  }
+
+  const commandStart = match.index + match[1].length;
+
+  if (transcript.slice(0, commandStart).trim() !== "") {
+    return transcript;
+  }
+
+  const commandEnd = commandStart + match[2].length;
+
+  return transcript.slice(commandEnd).replace(/^\s+/u, "");
 };
 
 const findVoiceCommand = (text, commands) => {
@@ -252,10 +276,38 @@ function SpeechRecognitionComponent({
   const consumedVoiceCommandsRef = useRef([]);
   const consumedInterimResultRef = useRef(null);
   const interimTranscriptRef = useRef("");
+  const pauseFinalizeTimeoutRef = useRef(null);
 
   useEffect(() => {
     interimTranscriptRef.current = interimTranscript;
   }, [interimTranscript]);
+
+  const clearPauseFinalizeTimeout = useCallback(() => {
+    if (pauseFinalizeTimeoutRef.current) {
+      window.clearTimeout(pauseFinalizeTimeoutRef.current);
+      pauseFinalizeTimeoutRef.current = null;
+    }
+  }, []);
+
+  const schedulePauseFinalizeTimeout = useCallback(() => {
+    clearPauseFinalizeTimeout();
+
+    if (!recognition || !isListening) {
+      return;
+    }
+
+    pauseFinalizeTimeoutRef.current = window.setTimeout(() => {
+      pauseFinalizeTimeoutRef.current = null;
+
+      if (!isListening) {
+        return;
+      }
+
+      try {
+        recognition.stop();
+      } catch (error) {}
+    }, PAUSE_FINALIZE_TIMEOUT_MS);
+  }, [clearPauseFinalizeTimeout, isListening]);
 
   const consumeFinalVoiceCommand = useCallback((type, command) => {
     consumedVoiceCommandsRef.current = removeExpiredConsumedVoiceCommands(
@@ -367,7 +419,8 @@ function SpeechRecognitionComponent({
 
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         const recognitionResult = event.results[i];
-        const transcript = recognitionResult[0].transcript;
+        const rawTranscript = recognitionResult[0].transcript;
+        let transcript = rawTranscript;
         // updateInterimTranscript(transcript);
 
         if (recognitionResult.isFinal) {
@@ -408,6 +461,7 @@ function SpeechRecognitionComponent({
               consumedInterimResultRef.current = {
                 result: recognitionResult,
                 transcript: normalizedTranscript,
+                command: exactVoiceCommand.command,
                 timestamp: Date.now(),
               };
               consumedVoiceCommandsRef.current = [
@@ -432,8 +486,22 @@ function SpeechRecognitionComponent({
               }
             }
           } else {
-            currentInterimTranscript += transcript;
-            hasInterimResult = true;
+            const consumedCommand = consumedInterimResultRef.current;
+            const canStripConsumedCommand = Boolean(
+              consumedCommand &&
+                (consumedCommand.result === recognitionResult ||
+                  Date.now() - consumedCommand.timestamp < 2500)
+            );
+
+            transcript = stripConsumedInterimCommand(
+              transcript,
+              canStripConsumedCommand ? consumedCommand : null
+            );
+
+            if (transcript) {
+              currentInterimTranscript += transcript;
+              hasInterimResult = true;
+            }
           }
         }
       }
@@ -443,9 +511,17 @@ function SpeechRecognitionComponent({
       }
 
       if (hasInterimResult) {
+        interimTranscriptRef.current = currentInterimTranscript;
         updateInterimTranscript(currentInterimTranscript);
-      } else if (hasFinalResult || consumedInterimVoiceCommand) {
+        schedulePauseFinalizeTimeout();
+      } else if (hasFinalResult) {
+        clearPauseFinalizeTimeout();
+        interimTranscriptRef.current = "";
         updateInterimTranscript("");
+      } else if (consumedInterimVoiceCommand) {
+        interimTranscriptRef.current = "";
+        updateInterimTranscript("");
+        schedulePauseFinalizeTimeout();
       }
     },
     [
@@ -461,6 +537,8 @@ function SpeechRecognitionComponent({
       voiceIndentCommand,
       voiceCapitalizeCommand,
       commitRecognizedText,
+      clearPauseFinalizeTimeout,
+      schedulePauseFinalizeTimeout,
     ]
   );
 
@@ -472,11 +550,15 @@ function SpeechRecognitionComponent({
     }
 
     commitRecognizedText(pendingInterimTranscript);
+    interimTranscriptRef.current = "";
     updateInterimTranscript("");
   }, [commitRecognizedText, updateInterimTranscript]);
 
   const handleEnd = useCallback(() => {
+    clearPauseFinalizeTimeout();
     finalizePendingInterimTranscript();
+    consumedInterimResultRef.current = null;
+    consumedVoiceCommandsRef.current = [];
 
     if (isListening && recognition) {
       window.setTimeout(() => {
@@ -485,11 +567,27 @@ function SpeechRecognitionComponent({
         } catch (error) {}
       }, 0);
     }
-  }, [isListening, finalizePendingInterimTranscript]);
+  }, [isListening, finalizePendingInterimTranscript, clearPauseFinalizeTimeout]);
+
+  const handleSpeechEnd = useCallback(() => {
+    if (
+      !recognition ||
+      !isListening ||
+      (!interimTranscriptRef.current && !consumedInterimResultRef.current)
+    ) {
+      return;
+    }
+
+    try {
+      recognition.stop();
+    } catch (error) {}
+  }, [isListening]);
 
   const handleError = useCallback(() => {
     setMicrophoneError(true);
   }, [setMicrophoneError]);
+
+  useEffect(() => clearPauseFinalizeTimeout, [clearPauseFinalizeTimeout]);
 
   useEffect(() => {
     if (!recognition) {
@@ -498,16 +596,18 @@ function SpeechRecognitionComponent({
 
     recognition.onresult = handleResult;
     recognition.onend = handleEnd;
+    recognition.onspeechend = handleSpeechEnd;
     recognition.onnomatch = handleError;
     recognition.onerror = handleError;
 
     return () => {
       recognition.onresult = null;
       recognition.onend = null;
+      recognition.onspeechend = null;
       recognition.onnomatch = null;
       recognition.onerror = null;
     };
-  }, [handleResult, handleEnd, handleError]);
+  }, [handleResult, handleEnd, handleSpeechEnd, handleError]);
 
   useEffect(() => {
     if (!recognition) {
