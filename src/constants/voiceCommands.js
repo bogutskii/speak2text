@@ -1,3 +1,22 @@
+export const parseVoiceCommandList = (value) => {
+  const seenCommands = new Set();
+
+  return (value || "")
+    .split(/[,;\n]+/)
+    .map((command) => command.trim())
+    .filter(Boolean)
+    .filter((command) => {
+      const normalizedCommand = command.toLowerCase();
+
+      if (seenCommands.has(normalizedCommand)) {
+        return false;
+      }
+
+      seenCommands.add(normalizedCommand);
+      return true;
+    });
+};
+
 export const undoCommandsByLanguage = {
   ru: [
     "отмена",
@@ -166,5 +185,45 @@ export const capitalizeCommandsByLanguage = {
   ur: ["بڑا حرف"],
 };
 
+
+export const paragraphCommandsByLanguage = {
+  ru: ["абзац", "новый абзац", "новая строка", "перенос строки"],
+  en: ["paragraph", "new paragraph", "new line", "line break"],
+  uk: ["абзац", "новий абзац", "новий рядок", "перенесення рядка"],
+  es: ["párrafo", "nuevo párrafo", "nueva línea", "salto de línea"],
+  fr: ["paragraphe", "nouveau paragraphe", "nouvelle ligne", "saut de ligne"],
+  de: ["Absatz", "neuer Absatz", "neue Zeile", "Zeilenumbruch"],
+  it: ["paragrafo", "nuovo paragrafo", "nuova riga", "a capo"],
+  pt: ["parágrafo", "novo parágrafo", "nova linha", "quebra de linha"],
+  zh: ["段落", "新段落", "换行", "新的一行"],
+  yue: ["段落", "新段落", "換行", "新的一行"],
+  ja: ["段落", "新しい段落", "改行"],
+  ko: ["단락", "새 단락", "줄 바꿈", "새 줄"],
+  ar: ["فقرة", "فقرة جديدة", "سطر جديد", "انتقال لسطر جديد"],
+};
+
+export const indentCommandsByLanguage = {
+  ru: ["отступ", "табуляция", "сделай отступ"],
+  en: ["indent", "tab", "insert tab"],
+  uk: ["відступ", "табуляція", "зроби відступ"],
+  es: ["sangría", "tabulación", "insertar tabulación"],
+  fr: ["retrait", "tabulation", "insérer une tabulation"],
+  de: ["Einzug", "Tabulator", "Tabulator einfügen"],
+  it: ["rientro", "tabulazione", "inserisci tabulazione"],
+  pt: ["recuo", "tabulação", "inserir tabulação"],
+  zh: ["缩进", "制表符", "插入制表符"],
+  yue: ["縮進", "製表符", "插入製表符"],
+  ja: ["インデント", "タブ", "タブを挿入"],
+  ko: ["들여쓰기", "탭", "탭 삽입"],
+  ar: ["مسافة بادئة", "علامة تبويب", "أدخل علامة تبويب"],
+};
+
 export const universalUndoCommands = ["отмена", "undo", "cancel"];
 export const universalCapitalizeCommands = ["заглавное", "capital"];
+export const universalParagraphCommands = [
+  "абзац",
+  "новая строка",
+  "paragraph",
+  "new line",
+];
+export const universalIndentCommands = ["отступ", "табуляция", "indent", "tab"];

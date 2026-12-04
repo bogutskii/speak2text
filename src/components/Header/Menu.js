@@ -102,6 +102,7 @@ export const Menu = ({ interfaceLanguage }) => {
             <Modal
                 isOpen={activeModal === "contact"}
                 onClose={closeModal}
+                contentClassName="feedback-modal"
                 children={<ContactUs onClose={closeModal} />}
             />
             <Modal isOpen={activeModal === "about"}

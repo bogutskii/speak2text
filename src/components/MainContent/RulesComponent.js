@@ -9,15 +9,23 @@ import {
 import Modal from "../Modal";
 import {
   appendFinalTranscript,
+  setHighlightContrastEnabled,
   setHighlightSegmentsEnabled,
   setVoiceUndoEnabled,
   setVoiceUndoCommand,
+  setVoiceParagraphCommand,
+  setVoiceIndentCommand,
+  setVoiceCapitalizeCommand,
 } from "../../actions/transcriptActions";
 import NewRuleForm from "./NewRuleForm";
 import HotkeysSettings from "./HotkeysSettings";
+import EditingPanel from "./EditingPanel";
+import InfoTooltip from "./InfoTooltip";
 import {
   undoCommandsByLanguage,
   capitalizeCommandsByLanguage,
+  paragraphCommandsByLanguage,
+  indentCommandsByLanguage,
 } from "../../constants/voiceCommands";
 import {
   getLocalizedEntry,
@@ -50,13 +58,22 @@ const RulesComponent = ({
   setAllRules,
   voiceUndoEnabled,
   voiceUndoCommand,
+  voiceParagraphCommand,
+  voiceIndentCommand,
+  voiceCapitalizeCommand,
+  highlightContrastEnabled,
   highlightSegmentsEnabled,
   setVoiceUndoEnabled,
   setVoiceUndoCommand,
+  setVoiceParagraphCommand,
+  setVoiceIndentCommand,
+  setVoiceCapitalizeCommand,
+  setHighlightContrastEnabled,
   setHighlightSegmentsEnabled,
 }) => {
   const [activeModal, setActiveModal] = useState(null);
-  const [voiceHelpOpen, setVoiceHelpOpen] = useState(false);
+  const [voiceCommandsOpen, setVoiceCommandsOpen] = useState(false);
+  const [hotkeysOpen, setHotkeysOpen] = useState(false);
   const rulesLanguageKey = getLocalizedKey(rules, currentRecognitionLanguage);
   const currentRules = rules[rulesLanguageKey] || [];
   const localizedUndoCommands =
@@ -64,9 +81,14 @@ const RulesComponent = ({
   const localizedCapitalizeCommands =
     getLocalizedEntry(capitalizeCommandsByLanguage, currentRecognitionLanguage) ||
     [];
-  const undoExamples = localizedUndoCommands.slice(0, 3);
-  const capitalizeExamples = localizedCapitalizeCommands.slice(0, 2);
+  const localizedParagraphCommands =
+    getLocalizedEntry(paragraphCommandsByLanguage, currentRecognitionLanguage) || [];
+  const localizedIndentCommands =
+    getLocalizedEntry(indentCommandsByLanguage, currentRecognitionLanguage) || [];
   const defaultUndoCommand = localizedUndoCommands[0] || "undo";
+  const defaultParagraphCommand = localizedParagraphCommands[0] || "paragraph";
+  const defaultIndentCommand = localizedIndentCommands[0] || "indent";
+  const defaultCapitalizeCommand = localizedCapitalizeCommands[0] || "capital";
 
   const handleToggle = (language, ruleName, params) => {
     toggleRule(language, ruleName, params);
@@ -98,7 +120,7 @@ const RulesComponent = ({
   return (
     <div className="options-main">
       <div className="feature-settings">
-        <div className="feature-card voice-undo-card">
+        <div className="feature-card voice-undo-card voice-commands-card">
           <div className="feature-card-top">
             <ToggleSwitch
               checked={voiceUndoEnabled}
@@ -109,27 +131,95 @@ const RulesComponent = ({
                 {interfaceLanguage.option_voice_commands}
               </span>
             </ToggleSwitch>
-            <button
-              type="button"
-              className="voice-undo-help"
-              aria-label={interfaceLanguage.voice_undo_help_title}
-              aria-expanded={voiceHelpOpen}
-              aria-controls="voice-undo-help"
-              onClick={() => setVoiceHelpOpen((isOpen) => !isOpen)}
-            >
-              ?
-            </button>
+            <div className="feature-card-actions">
+              <InfoTooltip
+                items={[
+                  interfaceLanguage.voice_undo_help_language,
+                  interfaceLanguage.voice_undo_help_custom,
+                  interfaceLanguage.voice_commands_formatting_help,
+                  interfaceLanguage.voice_undo_help_universal,
+                  interfaceLanguage.voice_undo_help_note,
+                ]}
+              />
+              <button
+                type="button"
+                className="voice-commands-accordion"
+                aria-label={interfaceLanguage.option_voice_commands}
+                aria-expanded={voiceCommandsOpen}
+                aria-controls="voice-commands-details"
+                onClick={() => setVoiceCommandsOpen((isOpen) => !isOpen)}
+              >
+                <span
+                  className={`editing-chevron ${voiceCommandsOpen ? "is-open" : ""}`}
+                  aria-hidden="true"
+                >
+                  ⌄
+                </span>
+              </button>
+            </div>
           </div>
-          <input
-            type="text"
-            value={voiceUndoCommand ?? defaultUndoCommand}
-            disabled={!voiceUndoEnabled}
-            onChange={(event) => setVoiceUndoCommand(event.target.value)}
-            placeholder={interfaceLanguage.voice_undo_command_placeholder}
-            className="voice-undo-command-input"
-          />
+          {voiceCommandsOpen && (
+            <div className="voice-commands-details" id="voice-commands-details">
+              <div className="voice-command-row voice-command-row-custom">
+                <label htmlFor="voice-undo-command-input">
+                  {interfaceLanguage.voice_command_undo_label}
+                </label>
+                <input
+                  id="voice-undo-command-input"
+                  type="text"
+                  value={voiceUndoCommand ?? defaultUndoCommand}
+                  disabled={!voiceUndoEnabled}
+                  onChange={(event) => setVoiceUndoCommand(event.target.value)}
+                  placeholder={interfaceLanguage.voice_undo_command_placeholder}
+                  className="voice-undo-command-input"
+                />
+              </div>
+              <div className="voice-command-row voice-command-row-custom">
+                <label htmlFor="voice-paragraph-command-input">
+                  {interfaceLanguage.voice_command_paragraph_label}
+                </label>
+                <input
+                  id="voice-paragraph-command-input"
+                  type="text"
+                  value={voiceParagraphCommand ?? defaultParagraphCommand}
+                  disabled={!voiceUndoEnabled}
+                  onChange={(event) => setVoiceParagraphCommand(event.target.value)}
+                  placeholder={interfaceLanguage.voice_paragraph_command_placeholder}
+                  className="voice-undo-command-input"
+                />
+              </div>
+              <div className="voice-command-row voice-command-row-custom">
+                <label htmlFor="voice-indent-command-input">
+                  {interfaceLanguage.voice_command_indent_label}
+                </label>
+                <input
+                  id="voice-indent-command-input"
+                  type="text"
+                  value={voiceIndentCommand ?? defaultIndentCommand}
+                  disabled={!voiceUndoEnabled}
+                  onChange={(event) => setVoiceIndentCommand(event.target.value)}
+                  placeholder={interfaceLanguage.voice_indent_command_placeholder}
+                  className="voice-undo-command-input"
+                />
+              </div>
+              <div className="voice-command-row voice-command-row-custom">
+                <label htmlFor="voice-capitalize-command-input">
+                  {interfaceLanguage.voice_command_capitalize_label}
+                </label>
+                <input
+                  id="voice-capitalize-command-input"
+                  type="text"
+                  value={voiceCapitalizeCommand ?? defaultCapitalizeCommand}
+                  disabled={!voiceUndoEnabled}
+                  onChange={(event) => setVoiceCapitalizeCommand(event.target.value)}
+                  placeholder={interfaceLanguage.voice_capitalize_command_placeholder}
+                  className="voice-undo-command-input"
+                />
+              </div>
+            </div>
+          )}
         </div>
-        <div className="feature-card">
+        <div className="feature-card highlight-chunks-card">
           <div className="feature-card-top">
             <ToggleSwitch
               checked={highlightSegmentsEnabled}
@@ -142,44 +232,59 @@ const RulesComponent = ({
                 {interfaceLanguage.option_highlight_chunks}
               </span>
             </ToggleSwitch>
+            <label className="highlight-contrast-option">
+              <input
+                type="checkbox"
+                className="option-checkbox"
+                checked={highlightContrastEnabled}
+                disabled={!highlightSegmentsEnabled}
+                onChange={(event) =>
+                  setHighlightContrastEnabled(event.target.checked)
+                }
+              />
+              <span>{interfaceLanguage.highlight_contrast}</span>
+            </label>
+            <div className="feature-card-actions">
+              <InfoTooltip items={[interfaceLanguage.highlight_chunks_help]} />
+            </div>
           </div>
-          <p className="feature-card-note">
-            {interfaceLanguage.highlight_chunks_help}
-          </p>
         </div>
-        <div className="feature-card hotkeys-feature-card">
-          <div className="feature-card-top">
-            <span className="hotkeys-keycap" aria-hidden="true">
-              Ctrl
-            </span>
-            <span className="feature-card-title">
-              {interfaceLanguage.hotkeys_button}
-            </span>
+        <div className="feature-card hotkeys-feature-card hotkeys-accordion-card">
+          <div className="hotkeys-accordion-header-row">
+            <button
+              type="button"
+              className="hotkeys-accordion-header"
+              aria-expanded={hotkeysOpen}
+              aria-controls="hotkeys-details"
+              onClick={() => setHotkeysOpen((isOpen) => !isOpen)}
+            >
+              <span className="hotkeys-title-group">
+                <span className="feature-card-title">
+                  {interfaceLanguage.hotkeys_button}
+                </span>
+              </span>
+              <span
+                className={`editing-chevron ${hotkeysOpen ? "is-open" : ""}`}
+                aria-hidden="true"
+              >
+                ⌄
+              </span>
+            </button>
+            <InfoTooltip
+              items={[
+                interfaceLanguage.hotkeys_help,
+                interfaceLanguage.hotkeys_note,
+              ]}
+            />
           </div>
-          <p className="feature-card-note">
-            {interfaceLanguage.hotkeys_help}
-          </p>
-          <HotkeysSettings />
+          {hotkeysOpen && (
+            <div className="hotkeys-accordion-content" id="hotkeys-details">
+              <HotkeysSettings />
+            </div>
+          )}
         </div>
-        {voiceHelpOpen && (
-          <div className="voice-undo-inline-help" id="voice-undo-help">
-            <strong>{interfaceLanguage.voice_undo_help_title}</strong>
-            <span>{interfaceLanguage.voice_undo_help_language}</span>
-            <span>
-              {interfaceLanguage.voice_undo_help_undo}:{" "}
-              {undoExamples.map((command) => `«${command}»`).join(", ")}
-            </span>
-            <span>
-              {interfaceLanguage.voice_undo_help_capitalize}:{" "}
-              {capitalizeExamples
-                .map((command) => `«${command}»`)
-                .join(", ")}
-            </span>
-            <span>{interfaceLanguage.voice_undo_help_custom}</span>
-            <span>{interfaceLanguage.voice_undo_help_universal}</span>
-            <span>{interfaceLanguage.voice_undo_help_note}</span>
-          </div>
-        )}
+        <EditingPanel />
+
       </div>
       <div
         className={`auto-replace-section ${
@@ -204,22 +309,22 @@ const RulesComponent = ({
             </span>
           </ToggleSwitch>
 
-          <button
-            type="button"
-            className="apply-auto-replace-button"
-            onClick={applyAutocorrect}
-            disabled={!autocorrect}
-            title={interfaceLanguage.apply_auto_replace_now}
-            aria-label={interfaceLanguage.apply_auto_replace_now}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24">
+          <div className="auto-replace-actions">
+            <InfoTooltip items={[interfaceLanguage.auto_replace_help]} />
+            <button
+              type="button"
+              className="apply-auto-replace-button"
+              onClick={applyAutocorrect}
+              disabled={!autocorrect}
+              title={interfaceLanguage.apply_auto_replace_now}
+              aria-label={interfaceLanguage.apply_auto_replace_now}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24">
               <path d="M13.85 22.25h-3.7c-.74 0-1.36-.54-1.45-1.27l-.27-1.89c-.27-.14-.53-.29-.79-.46l-1.8.72c-.7.26-1.47-.03-1.81-.65L2.2 15.53c-.35-.66-.2-1.44.36-1.88l1.53-1.19c-.01-.15-.02-.3-.02-.46 0-.15.01-.31.02-.46l-1.52-1.19c-.59-.45-.74-1.26-.37-1.88l1.85-3.19c.34-.62 1.11-.9 1.79-.63l1.81.73c.26-.17.52-.32.78-.46l.27-1.91c.09-.7.71-1.25 1.44-1.25h3.7c.74 0 1.36.54 1.45 1.27l.27 1.89c.27.14.53.29.79.46l1.8-.72c.71-.26 1.48.03 1.82.65l1.84 3.18c.36.66.2 1.44-.36 1.88l-1.52 1.19c.01.15.02.3.02.46s-.01.31-.02.46l1.52 1.19c.56.45.72 1.23.37 1.86l-1.86 3.22c-.34.62-1.11.9-1.8.63l-1.8-.72c-.26.17-.52.32-.78.46l-.27 1.91c-.1.68-.72 1.22-1.46 1.22zm-3.23-2h2.76l.37-2.55.53-.22c.44-.18.88-.44 1.34-.78l.45-.34 2.38.96 1.38-2.4-2.03-1.58.07-.56c.03-.26.06-.51.06-.78s-.03-.53-.06-.78l-.07-.56 2.03-1.58-1.39-2.4-2.39.96-.45-.35c-.42-.32-.87-.58-1.33-.77l-.52-.22-.37-2.55h-2.76l-.37 2.55-.53.21c-.44.19-.88.44-1.34.79l-.45.33-2.38-.95-1.39 2.39 2.03 1.58-.07.56a7 7 0 0 0-.06.79c0 .26.02.53.06.78l.07.56-2.03 1.58 1.38 2.4 2.39-.96.45.35c.43.33.86.58 1.33.77l.53.22.38 2.55z"></path>
               <circle cx="12" cy="12" r="3.5"></circle>
-            </svg>
-          </button>
-        </div>
-        <div className="auto-replace-help">
-          {interfaceLanguage.auto_replace_help}
+              </svg>
+            </button>
+          </div>
         </div>
         <div className="auto-replace-controls">
           <span className="auto-replace-controls-label">
@@ -295,6 +400,10 @@ const mapStateToProps = (state) => ({
   autocorrect: state.transcript.autocorrect,
   voiceUndoEnabled: state.transcript.voiceUndoEnabled,
   voiceUndoCommand: state.transcript.voiceUndoCommand,
+  voiceParagraphCommand: state.transcript.voiceParagraphCommand,
+  voiceIndentCommand: state.transcript.voiceIndentCommand,
+  voiceCapitalizeCommand: state.transcript.voiceCapitalizeCommand,
+  highlightContrastEnabled: state.transcript.highlightContrastEnabled,
   highlightSegmentsEnabled: state.transcript.highlightSegmentsEnabled,
 });
 
@@ -306,6 +415,10 @@ const mapDispatchToProps = {
   setAllRules,
   setVoiceUndoEnabled,
   setVoiceUndoCommand,
+  setVoiceParagraphCommand,
+  setVoiceIndentCommand,
+  setVoiceCapitalizeCommand,
+  setHighlightContrastEnabled,
   setHighlightSegmentsEnabled,
 };
 

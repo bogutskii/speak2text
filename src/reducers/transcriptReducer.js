@@ -1,29 +1,47 @@
 /* eslint-disable no-useless-escape */
 import { recognitionLanguages } from "../constants/recognitionLanguages";
 import englishTranslations from "../lang/translations_en.json";
-import { undoCommandsByLanguage } from "../constants/voiceCommands";
+import {
+  capitalizeCommandsByLanguage,
+  indentCommandsByLanguage,
+  paragraphCommandsByLanguage,
+  parseVoiceCommandList,
+  undoCommandsByLanguage,
+} from "../constants/voiceCommands";
+import { updateTranscriptSegmentsForEdit } from "../utils/transcriptSegments";
 
 export const HOTKEY_SETTINGS_STORAGE_KEY = "speak2text-hotkey-settings";
 export const VOICE_UNDO_COMMAND_STORAGE_KEY = "speak2text-custom-undo-command";
+export const VOICE_PARAGRAPH_COMMAND_STORAGE_KEY =
+  "speak2text-custom-paragraph-command";
+export const VOICE_INDENT_COMMAND_STORAGE_KEY =
+  "speak2text-custom-indent-command";
+export const VOICE_CAPITALIZE_COMMAND_STORAGE_KEY =
+  "speak2text-custom-capitalize-command";
 export const FAVORITE_RECOGNITION_LANGUAGES_STORAGE_KEY =
   "speak2text-favorite-recognition-languages";
 
 const defaultVoiceUndoCommand = null;
 
-const loadVoiceUndoCommand = () => {
+const loadVoiceCommand = (storageKey) => {
   if (typeof window === "undefined") {
     return defaultVoiceUndoCommand;
   }
 
   try {
-    return (
-      window.localStorage.getItem(VOICE_UNDO_COMMAND_STORAGE_KEY) ||
-      defaultVoiceUndoCommand
-    );
+    return window.localStorage.getItem(storageKey) || defaultVoiceUndoCommand;
   } catch (error) {
     return defaultVoiceUndoCommand;
   }
 };
+
+const loadVoiceUndoCommand = () => loadVoiceCommand(VOICE_UNDO_COMMAND_STORAGE_KEY);
+const loadVoiceParagraphCommand = () =>
+  loadVoiceCommand(VOICE_PARAGRAPH_COMMAND_STORAGE_KEY);
+const loadVoiceIndentCommand = () =>
+  loadVoiceCommand(VOICE_INDENT_COMMAND_STORAGE_KEY);
+const loadVoiceCapitalizeCommand = () =>
+  loadVoiceCommand(VOICE_CAPITALIZE_COMMAND_STORAGE_KEY);
 
 const defaultHotkeys = {
   startStop: { key: "1", enabled: true },
@@ -33,13 +51,8 @@ const defaultHotkeys = {
 };
 
 const loadHotkeySettings = () => {
-  const fallback = {
-    hotkeysEnabled: true,
-    hotkeys: defaultHotkeys,
-  };
-
   if (typeof window === "undefined") {
-    return fallback;
+    return defaultHotkeys;
   }
 
   try {
@@ -48,11 +61,13 @@ const loadHotkeySettings = () => {
     );
 
     if (!savedSettings) {
-      return fallback;
+      return defaultHotkeys;
     }
 
     const usedKeys = new Set();
-    const hotkeys = Object.keys(defaultHotkeys).reduce((result, actionName) => {
+    const legacyHotkeysEnabled = savedSettings.hotkeysEnabled !== false;
+
+    return Object.keys(defaultHotkeys).reduce((result, actionName) => {
       const defaultBinding = defaultHotkeys[actionName];
       const savedBinding = savedSettings.hotkeys?.[actionName] || {};
       let key = /^[0-9]$/.test(savedBinding.key)
@@ -69,22 +84,15 @@ const loadHotkeySettings = () => {
       result[actionName] = {
         key,
         enabled:
-          typeof savedBinding.enabled === "boolean"
+          legacyHotkeysEnabled &&
+          (typeof savedBinding.enabled === "boolean"
             ? savedBinding.enabled
-            : defaultBinding.enabled,
+            : defaultBinding.enabled),
       };
       return result;
     }, {});
-
-    return {
-      hotkeysEnabled:
-        typeof savedSettings.hotkeysEnabled === "boolean"
-          ? savedSettings.hotkeysEnabled
-          : fallback.hotkeysEnabled,
-      hotkeys,
-    };
   } catch (error) {
-    return fallback;
+    return defaultHotkeys;
   }
 };
 
@@ -129,16 +137,32 @@ const loadFavoriteRecognitionLanguages = () => {
 };
 
 
-const standardUndoCommands = new Set(
-  Object.values(undoCommandsByLanguage)
-    .flat()
-    .map((command) => command.trim().toLowerCase())
+const createStandardCommandSet = (commandsByLanguage) =>
+  new Set(
+    Object.values(commandsByLanguage)
+      .flat()
+      .map((command) => command.trim().toLowerCase())
+  );
+
+const standardUndoCommands = createStandardCommandSet(undoCommandsByLanguage);
+const standardParagraphCommands = createStandardCommandSet(
+  paragraphCommandsByLanguage
+);
+const standardIndentCommands = createStandardCommandSet(indentCommandsByLanguage);
+const standardCapitalizeCommands = createStandardCommandSet(
+  capitalizeCommandsByLanguage
 );
 
-const isStandardUndoCommand = (command) =>
-  Boolean(command) && standardUndoCommands.has(command.trim().toLowerCase());
+const isSingleStandardCommand = (command, standardCommands) => {
+  const commands = parseVoiceCommandList(command);
 
-const persistedHotkeySettings = loadHotkeySettings();
+  return (
+    commands.length === 1 &&
+    standardCommands.has(commands[0].toLowerCase())
+  );
+};
+
+const persistedHotkeys = loadHotkeySettings();
 
 const initialState = {
   finalTranscript: "",
@@ -147,15 +171,19 @@ const initialState = {
   isListening: false,
   microphoneError: false,
   currentRecognitionLanguage: "ru-RU",
-  autocorrect: false,
-  voiceUndoEnabled: false,
+  autocorrect: true,
+  voiceUndoEnabled: true,
   voiceUndoCommand: loadVoiceUndoCommand(),
+  voiceParagraphCommand: loadVoiceParagraphCommand(),
+  voiceIndentCommand: loadVoiceIndentCommand(),
+  voiceCapitalizeCommand: loadVoiceCapitalizeCommand(),
   capitalizeNext: false,
   highlightSegmentsEnabled: false,
-  hotkeysEnabled: persistedHotkeySettings.hotkeysEnabled,
-  hotkeys: persistedHotkeySettings.hotkeys,
+  highlightContrastEnabled: false,
+  hotkeys: persistedHotkeys,
   transcriptSegments: [],
   transcriptUndoStack: [],
+  editorialEditPreview: null,
   recognitionLanguage: recognitionLanguages,
   favoriteRecognitionLanguages: loadFavoriteRecognitionLanguages(),
   currentInterfaceLanguage: "en",
@@ -176,65 +204,23 @@ const capitalizeFirstLetter = (text) => {
   );
 };
 
-const appendTranscriptSegment = (
-  segments,
-  previousTranscript,
-  nextTranscript
-) => {
-  if (segments.join("") !== previousTranscript) {
-    return [];
-  }
-
-  let prefixLength = 0;
-  const maxPrefixLength = Math.min(
-    previousTranscript.length,
-    nextTranscript.length
-  );
-
-  while (
-    prefixLength < maxPrefixLength &&
-    previousTranscript[prefixLength] === nextTranscript[prefixLength]
-  ) {
-    prefixLength += 1;
-  }
-
-  const adjustedSegments = [];
-  let position = 0;
-
-  segments.forEach((segment) => {
-    const segmentEnd = position + segment.length;
-
-    if (segmentEnd <= prefixLength) {
-      adjustedSegments.push(segment);
-    } else if (position < prefixLength) {
-      adjustedSegments.push(segment.slice(0, prefixLength - position));
-    }
-
-    position = segmentEnd;
-  });
-
-  const addedSegment = nextTranscript.slice(prefixLength);
-
-  if (addedSegment) {
-    adjustedSegments.push(addedSegment);
-  }
-
-  return adjustedSegments;
-};
-
 const transcriptReducer = (state = initialState, action) => {
   switch (action.type) {
     case "UPDATE_FINAL_TRANSCRIPT": {
-      const text = state.autocorrect
-        ? Autocorrect(action.payload)
-        : action.payload;
+      const text = action.payload;
 
       return {
         ...state,
         finalTranscript: text,
-        transcriptSegments: text ? [text] : [],
+        transcriptSegments: updateTranscriptSegmentsForEdit(
+          state.transcriptSegments,
+          state.finalTranscript,
+          text,
+          "manual"
+        ),
         transcriptUndoStack: [],
         capitalizeNext: false,
+        editorialEditPreview: null,
       };
     }
     case "APPEND_FINAL_TRANSCRIPT": {
@@ -242,9 +228,14 @@ const transcriptReducer = (state = initialState, action) => {
       const segment = state.capitalizeNext
         ? capitalizeFirstLetter(action.payload)
         : action.payload;
-      const nextTranscript = state.autocorrect
-        ? Autocorrect(previousTranscript + segment)
-        : previousTranscript + segment;
+      const transcriptBeforeFormatting =
+        segment === "\n" || segment === "\t"
+          ? previousTranscript.replace(/[ \t]+$/u, "")
+          : previousTranscript;
+      const formattedSegment = state.autocorrect
+        ? Autocorrect(segment)
+        : segment;
+      const nextTranscript = transcriptBeforeFormatting + formattedSegment;
 
       return {
         ...state,
@@ -257,13 +248,34 @@ const transcriptReducer = (state = initialState, action) => {
             transcriptSegments: state.transcriptSegments,
           },
         ].slice(-50),
-        transcriptSegments: appendTranscriptSegment(
+        transcriptSegments: updateTranscriptSegmentsForEdit(
           state.transcriptSegments,
           previousTranscript,
-          nextTranscript
+          nextTranscript,
+          "dictation"
         ),
       };
     }
+    case "APPLY_EDITORIAL_TEXT_EDIT":
+      return {
+        ...state,
+        finalTranscript: action.payload.text,
+        transcriptSegments: action.payload.segments,
+        editorialEditPreview: null,
+        transcriptUndoStack: [
+          ...state.transcriptUndoStack,
+          {
+            finalTranscript: state.finalTranscript,
+            transcriptSegments: state.transcriptSegments,
+          },
+        ].slice(-50),
+      };
+    case "SET_EDITORIAL_EDIT_PREVIEW":
+      if (!state.editorialEditPreview && !action.payload) {
+        return state;
+      }
+
+      return { ...state, editorialEditPreview: action.payload };
     case "UNDO_LAST_TRANSCRIPT_SEGMENT": {
       if (state.transcriptUndoStack.length === 0) {
         return state;
@@ -276,6 +288,7 @@ const transcriptReducer = (state = initialState, action) => {
         ...state,
         finalTranscript: previousState.finalTranscript,
         transcriptSegments: previousState.transcriptSegments,
+        editorialEditPreview: null,
         transcriptUndoStack: state.transcriptUndoStack.slice(0, -1),
       };
     }
@@ -287,9 +300,30 @@ const transcriptReducer = (state = initialState, action) => {
       return {
         ...state,
         currentRecognitionLanguage: action.payload,
-        voiceUndoCommand: isStandardUndoCommand(state.voiceUndoCommand)
+        voiceUndoCommand: isSingleStandardCommand(
+          state.voiceUndoCommand,
+          standardUndoCommands
+        )
           ? null
           : state.voiceUndoCommand,
+        voiceParagraphCommand: isSingleStandardCommand(
+          state.voiceParagraphCommand,
+          standardParagraphCommands
+        )
+          ? null
+          : state.voiceParagraphCommand,
+        voiceIndentCommand: isSingleStandardCommand(
+          state.voiceIndentCommand,
+          standardIndentCommands
+        )
+          ? null
+          : state.voiceIndentCommand,
+        voiceCapitalizeCommand: isSingleStandardCommand(
+          state.voiceCapitalizeCommand,
+          standardCapitalizeCommands
+        )
+          ? null
+          : state.voiceCapitalizeCommand,
       };
     case "TOGGLE_RECOGNITION_LANGUAGE_FAVORITE": {
       const isFavorite = state.favoriteRecognitionLanguages.includes(
@@ -325,12 +359,18 @@ const transcriptReducer = (state = initialState, action) => {
       };
     case "SET_VOICE_UNDO_COMMAND":
       return { ...state, voiceUndoCommand: action.payload };
+    case "SET_VOICE_PARAGRAPH_COMMAND":
+      return { ...state, voiceParagraphCommand: action.payload };
+    case "SET_VOICE_INDENT_COMMAND":
+      return { ...state, voiceIndentCommand: action.payload };
+    case "SET_VOICE_CAPITALIZE_COMMAND":
+      return { ...state, voiceCapitalizeCommand: action.payload };
     case "SET_CAPITALIZE_NEXT":
       return { ...state, capitalizeNext: action.payload };
     case "SET_HIGHLIGHT_SEGMENTS_ENABLED":
       return { ...state, highlightSegmentsEnabled: action.payload };
-    case "SET_HOTKEYS_ENABLED":
-      return { ...state, hotkeysEnabled: action.payload };
+    case "SET_HIGHLIGHT_CONTRAST_ENABLED":
+      return { ...state, highlightContrastEnabled: action.payload };
     case "UPDATE_HOTKEY": {
       const { actionName, updates } = action.payload;
 
@@ -354,7 +394,12 @@ const transcriptReducer = (state = initialState, action) => {
       return {
         ...state,
         finalTranscript: text,
-        transcriptSegments: text ? [text] : [],
+        transcriptSegments: updateTranscriptSegmentsForEdit(
+          state.transcriptSegments,
+          state.finalTranscript,
+          text,
+          "dictation"
+        ),
         transcriptUndoStack: [],
       };
     case "RESET_TRANSCRIPT":
@@ -367,6 +412,7 @@ const transcriptReducer = (state = initialState, action) => {
         transcriptSegments: [],
         transcriptUndoStack: [],
         capitalizeNext: false,
+        editorialEditPreview: null,
       };
     default:
       return state;

@@ -17,6 +17,16 @@ export const undoLastTranscriptSegment = () => ({
   type: "UNDO_LAST_TRANSCRIPT_SEGMENT",
 });
 
+export const applyEditorialTextEdit = (text, segments) => ({
+  type: "APPLY_EDITORIAL_TEXT_EDIT",
+  payload: { text, segments },
+});
+
+export const setEditorialEditPreview = (range) => ({
+  type: "SET_EDITORIAL_EDIT_PREVIEW",
+  payload: range,
+});
+
 export const setError = (error) => ({
   type: "SET_ERROR",
   payload: error,
@@ -69,6 +79,21 @@ export const setVoiceUndoCommand = (value) => ({
   payload: value,
 });
 
+export const setVoiceParagraphCommand = (value) => ({
+  type: "SET_VOICE_PARAGRAPH_COMMAND",
+  payload: value,
+});
+
+export const setVoiceIndentCommand = (value) => ({
+  type: "SET_VOICE_INDENT_COMMAND",
+  payload: value,
+});
+
+export const setVoiceCapitalizeCommand = (value) => ({
+  type: "SET_VOICE_CAPITALIZE_COMMAND",
+  payload: value,
+});
+
 export const setCapitalizeNext = (value) => ({
   type: "SET_CAPITALIZE_NEXT",
   payload: value,
@@ -79,8 +104,8 @@ export const setHighlightSegmentsEnabled = (value) => ({
   payload: value,
 });
 
-export const setHotkeysEnabled = (value) => ({
-  type: "SET_HOTKEYS_ENABLED",
+export const setHighlightContrastEnabled = (value) => ({
+  type: "SET_HIGHLIGHT_CONTRAST_ENABLED",
   payload: value,
 });
 

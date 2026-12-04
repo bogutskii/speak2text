@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useRef } from "react";
 import { connect } from "react-redux";
 import TranscriptTextArea from "./TranscriptTextArea";
 import {
@@ -6,6 +6,11 @@ import {
   capitalizeCommandsByLanguage,
   universalUndoCommands,
   universalCapitalizeCommands,
+  paragraphCommandsByLanguage,
+  indentCommandsByLanguage,
+  universalParagraphCommands,
+  universalIndentCommands,
+  parseVoiceCommandList,
 } from "../../constants/voiceCommands";
 import { getLocalizedEntry } from "../../constants/recognitionLanguages";
 import {
@@ -34,28 +39,73 @@ const getUndoCommands = (language, customCommand) =>
       [
         ...universalUndoCommands,
         ...(getLocalizedEntry(undoCommandsByLanguage, language) || []),
-        customCommand,
+        ...parseVoiceCommandList(customCommand),
       ]
         .map((command) => (command || "").trim())
         .filter(Boolean)
     ),
   ].sort((first, second) => second.length - first.length);
 
-const getCapitalizeCommands = (language) =>
+const getCapitalizeCommands = (language, customCommand) =>
   [
-    ...new Set([
-      ...universalCapitalizeCommands,
-      ...(getLocalizedEntry(capitalizeCommandsByLanguage, language) || []),
-    ]),
+    ...new Set(
+      [
+        ...universalCapitalizeCommands,
+        ...(getLocalizedEntry(capitalizeCommandsByLanguage, language) || []),
+        ...parseVoiceCommandList(customCommand),
+      ]
+        .map((command) => (command || "").trim())
+        .filter(Boolean)
+    ),
   ].sort((first, second) => second.length - first.length);
 
-const getVoiceCommands = (language, customUndoCommand) => [
+const getParagraphCommands = (language, customCommand) =>
+  [
+    ...new Set(
+      [
+        ...universalParagraphCommands,
+        ...(getLocalizedEntry(paragraphCommandsByLanguage, language) || []),
+        ...parseVoiceCommandList(customCommand),
+      ]
+        .map((command) => (command || "").trim())
+        .filter(Boolean)
+    ),
+  ].sort((first, second) => second.length - first.length);
+
+const getIndentCommands = (language, customCommand) =>
+  [
+    ...new Set(
+      [
+        ...universalIndentCommands,
+        ...(getLocalizedEntry(indentCommandsByLanguage, language) || []),
+        ...parseVoiceCommandList(customCommand),
+      ]
+        .map((command) => (command || "").trim())
+        .filter(Boolean)
+    ),
+  ].sort((first, second) => second.length - first.length);
+
+const getVoiceCommands = (
+  language,
+  customUndoCommand,
+  customParagraphCommand,
+  customIndentCommand,
+  customCapitalizeCommand
+) => [
   ...getUndoCommands(language, customUndoCommand).map((command) => ({
     type: "undo",
     command,
   })),
-  ...getCapitalizeCommands(language).map((command) => ({
+  ...getCapitalizeCommands(language, customCapitalizeCommand).map((command) => ({
     type: "capitalize",
+    command,
+  })),
+  ...getParagraphCommands(language, customParagraphCommand).map((command) => ({
+    type: "paragraph",
+    command,
+  })),
+  ...getIndentCommands(language, customIndentCommand).map((command) => ({
+    type: "indent",
     command,
   })),
 ];
@@ -90,7 +140,7 @@ const findVoiceCommand = (text, commands) => {
       start < earliestMatch.start ||
       (start === earliestMatch.start && end > earliestMatch.end)
     ) {
-      earliestMatch = { type, start, end };
+      earliestMatch = { type, start, end, command };
     }
   });
 
@@ -103,8 +153,40 @@ const cleanTextAfterCommandRemoval = (text) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const getTranscriptOperations = (text, language, customUndoCommand) => {
-  const commands = getVoiceCommands(language, customUndoCommand);
+const normalizeVoiceCommandText = (text) =>
+  (text || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+const findExactVoiceCommand = (text, commands) => {
+  const normalizedText = normalizeVoiceCommandText(text);
+
+  return commands.find(
+    ({ command }) => normalizeVoiceCommandText(command) === normalizedText
+  );
+};
+
+const removeExpiredConsumedVoiceCommands = (consumedCommands) => {
+  const now = Date.now();
+
+  return consumedCommands.filter(
+    ({ timestamp }) => now - timestamp < 6000
+  );
+};
+
+const getTranscriptOperations = (
+  text,
+  language,
+  customUndoCommand,
+  customParagraphCommand,
+  customIndentCommand,
+  customCapitalizeCommand
+) => {
+  const commands = getVoiceCommands(
+    language,
+    customUndoCommand,
+    customParagraphCommand,
+    customIndentCommand,
+    customCapitalizeCommand
+  );
   const operations = [];
   let remainingText = text.trim();
   let iterationCount = 0;
@@ -126,14 +208,20 @@ const getTranscriptOperations = (text, language, customUndoCommand) => {
 
     if (match.type === "undo") {
       if (!beforeCommand) {
-        operations.push({ type: "undo" });
+        operations.push({ type: "undo", command: match.command });
       }
     } else if (match.type === "capitalize") {
       if (beforeCommand) {
         operations.push({ type: "append", text: beforeCommand });
       }
 
-      operations.push({ type: "capitalize" });
+      operations.push({ type: "capitalize", command: match.command });
+    } else if (match.type === "paragraph" || match.type === "indent") {
+      if (beforeCommand) {
+        operations.push({ type: "append", text: beforeCommand });
+      }
+
+      operations.push({ type: match.type, command: match.command });
     }
 
     remainingText = afterCommand;
@@ -150,15 +238,47 @@ function SpeechRecognitionComponent({
   setMicrophoneError,
   setCapitalizeNext,
   isListening,
+  interimTranscript,
   currentRecognitionLanguage,
   rules,
   voiceUndoEnabled,
   voiceUndoCommand,
+  voiceParagraphCommand,
+  voiceIndentCommand,
+  voiceCapitalizeCommand,
   autocorrect,
   interfaceLanguage,
 }) {
-  const handleResult = useCallback(
-    (event) => {
+  const consumedVoiceCommandsRef = useRef([]);
+  const consumedInterimResultRef = useRef(null);
+  const interimTranscriptRef = useRef("");
+
+  useEffect(() => {
+    interimTranscriptRef.current = interimTranscript;
+  }, [interimTranscript]);
+
+  const consumeFinalVoiceCommand = useCallback((type, command) => {
+    consumedVoiceCommandsRef.current = removeExpiredConsumedVoiceCommands(
+      consumedVoiceCommandsRef.current
+    );
+
+    const normalizedCommand = normalizeVoiceCommandText(command);
+    const consumedIndex = consumedVoiceCommandsRef.current.findIndex(
+      (consumedCommand) =>
+        consumedCommand.type === type &&
+        consumedCommand.command === normalizedCommand
+    );
+
+    if (consumedIndex === -1) {
+      return false;
+    }
+
+    consumedVoiceCommandsRef.current.splice(consumedIndex, 1);
+    return true;
+  }, []);
+
+  const commitRecognizedText = useCallback(
+    (transcript) => {
       const filterByRule = (text) => {
         if (!autocorrect) {
           return text;
@@ -179,40 +299,142 @@ function SpeechRecognitionComponent({
         return text;
       };
 
+      const operations = voiceUndoEnabled
+        ? getTranscriptOperations(
+            transcript,
+            currentRecognitionLanguage,
+            voiceUndoCommand,
+            voiceParagraphCommand,
+            voiceIndentCommand,
+            voiceCapitalizeCommand
+          )
+        : [{ type: "append", text: transcript }];
+
+      operations.forEach((operation, operationIndex) => {
+        if (operation.type === "undo") {
+          if (!consumeFinalVoiceCommand("undo", operation.command)) {
+            undoLastTranscriptSegment();
+          }
+        } else if (operation.type === "capitalize") {
+          if (!consumeFinalVoiceCommand("capitalize", operation.command)) {
+            setCapitalizeNext(true);
+          }
+        } else if (operation.type === "paragraph") {
+          if (!consumeFinalVoiceCommand("paragraph", operation.command)) {
+            appendFinalTranscript("\n");
+          }
+        } else if (operation.type === "indent") {
+          if (!consumeFinalVoiceCommand("indent", operation.command)) {
+            appendFinalTranscript("\t");
+          }
+        } else if (operation.text) {
+          const nextOperation = operations[operationIndex + 1];
+          const separator =
+            nextOperation &&
+            (nextOperation.type === "paragraph" ||
+              nextOperation.type === "indent")
+              ? ""
+              : " ";
+
+          appendFinalTranscript(
+            `${filterByRule(operation.text)}${separator}`
+          );
+        }
+      });
+    },
+    [
+      appendFinalTranscript,
+      undoLastTranscriptSegment,
+      setCapitalizeNext,
+      consumeFinalVoiceCommand,
+      currentRecognitionLanguage,
+      rules,
+      voiceUndoEnabled,
+      voiceUndoCommand,
+      voiceParagraphCommand,
+      voiceIndentCommand,
+      voiceCapitalizeCommand,
+      autocorrect,
+    ]
+  );
+
+  const handleResult = useCallback(
+    (event) => {
       let currentInterimTranscript = "";
       let hasFinalResult = false;
       let hasInterimResult = false;
+      let consumedInterimVoiceCommand = false;
 
       for (let i = event.resultIndex; i < event.results.length; ++i) {
-        const transcript = event.results[i][0].transcript;
+        const recognitionResult = event.results[i];
+        const transcript = recognitionResult[0].transcript;
         // updateInterimTranscript(transcript);
 
-        if (event.results[i].isFinal) {
-          const operations = voiceUndoEnabled
-            ? getTranscriptOperations(
-                transcript,
-                currentRecognitionLanguage,
-                voiceUndoCommand
-              )
-            : [{ type: "append", text: transcript }];
-
-          operations.forEach((operation) => {
-            if (operation.type === "undo") {
-              undoLastTranscriptSegment();
-            } else if (operation.type === "capitalize") {
-              setCapitalizeNext(true);
-            } else if (operation.text) {
-              appendFinalTranscript(`${filterByRule(operation.text)} `);
-            }
-          });
+        if (recognitionResult.isFinal) {
+          consumedInterimResultRef.current = null;
+          commitRecognizedText(transcript);
 
           hasFinalResult = true;
           // setTimeout(() => {
           //   updateInterimTranscript("");
           // }, 1000);
         } else {
-          currentInterimTranscript += transcript;
-          hasInterimResult = true;
+          const exactVoiceCommand = voiceUndoEnabled
+            ? findExactVoiceCommand(
+                transcript,
+                getVoiceCommands(
+                  currentRecognitionLanguage,
+                  voiceUndoCommand,
+                  voiceParagraphCommand,
+                  voiceIndentCommand,
+                  voiceCapitalizeCommand
+                )
+              )
+            : null;
+          const normalizedTranscript = normalizeVoiceCommandText(transcript);
+          const previousConsumption = consumedInterimResultRef.current;
+          const isContinuingConsumedInterim = Boolean(
+            exactVoiceCommand &&
+              previousConsumption &&
+              (previousConsumption.result === recognitionResult ||
+                (previousConsumption.transcript === normalizedTranscript &&
+                  Date.now() - previousConsumption.timestamp < 700))
+          );
+
+          if (exactVoiceCommand) {
+            consumedInterimVoiceCommand = true;
+
+            if (!isContinuingConsumedInterim) {
+              consumedInterimResultRef.current = {
+                result: recognitionResult,
+                transcript: normalizedTranscript,
+                timestamp: Date.now(),
+              };
+              consumedVoiceCommandsRef.current = [
+                ...removeExpiredConsumedVoiceCommands(
+                  consumedVoiceCommandsRef.current
+                ),
+                {
+                  type: exactVoiceCommand.type,
+                  command: normalizeVoiceCommandText(exactVoiceCommand.command),
+                  timestamp: Date.now(),
+                },
+              ].slice(-10);
+
+              if (exactVoiceCommand.type === "undo") {
+                undoLastTranscriptSegment();
+              } else if (exactVoiceCommand.type === "capitalize") {
+                setCapitalizeNext(true);
+              } else if (exactVoiceCommand.type === "paragraph") {
+                appendFinalTranscript("\n");
+              } else if (exactVoiceCommand.type === "indent") {
+                appendFinalTranscript("\t");
+              }
+            }
+          } else {
+            currentInterimTranscript += transcript;
+            hasInterimResult = true;
+          }
         }
       }
 
@@ -222,7 +444,7 @@ function SpeechRecognitionComponent({
 
       if (hasInterimResult) {
         updateInterimTranscript(currentInterimTranscript);
-      } else if (hasFinalResult) {
+      } else if (hasFinalResult || consumedInterimVoiceCommand) {
         updateInterimTranscript("");
       }
     },
@@ -233,18 +455,37 @@ function SpeechRecognitionComponent({
       setMicrophoneError,
       setCapitalizeNext,
       currentRecognitionLanguage,
-      rules,
       voiceUndoEnabled,
       voiceUndoCommand,
-      autocorrect,
+      voiceParagraphCommand,
+      voiceIndentCommand,
+      voiceCapitalizeCommand,
+      commitRecognizedText,
     ]
   );
 
-  const handleEnd = useCallback(() => {
-    if (isListening && recognition) {
-      recognition.start();
+  const finalizePendingInterimTranscript = useCallback(() => {
+    const pendingInterimTranscript = interimTranscriptRef.current;
+
+    if (!pendingInterimTranscript) {
+      return;
     }
-  }, [isListening]);
+
+    commitRecognizedText(pendingInterimTranscript);
+    updateInterimTranscript("");
+  }, [commitRecognizedText, updateInterimTranscript]);
+
+  const handleEnd = useCallback(() => {
+    finalizePendingInterimTranscript();
+
+    if (isListening && recognition) {
+      window.setTimeout(() => {
+        try {
+          recognition.start();
+        } catch (error) {}
+      }, 0);
+    }
+  }, [isListening, finalizePendingInterimTranscript]);
 
   const handleError = useCallback(() => {
     setMicrophoneError(true);
@@ -303,12 +544,16 @@ function SpeechRecognitionComponent({
 
 const mapStateToProps = (state) => ({
   isListening: state.transcript.isListening,
+  interimTranscript: state.transcript.interimTranscript,
   microphoneError: state.transcript.microphoneError,
   currentRecognitionLanguage: state.transcript.currentRecognitionLanguage,
   rules: state.rulesControl,
   autocorrect: state.transcript.autocorrect,
   voiceUndoEnabled: state.transcript.voiceUndoEnabled,
   voiceUndoCommand: state.transcript.voiceUndoCommand,
+  voiceParagraphCommand: state.transcript.voiceParagraphCommand,
+  voiceIndentCommand: state.transcript.voiceIndentCommand,
+  voiceCapitalizeCommand: state.transcript.voiceCapitalizeCommand,
   interfaceLanguage: state.transcript.interfaceLanguage,
 });
 

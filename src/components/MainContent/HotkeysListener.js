@@ -20,7 +20,6 @@ const getPressedDigit = (event) => {
 };
 
 const HotkeysListener = ({
-  hotkeysEnabled,
   hotkeys,
   toggleListening,
   resetTranscript,
@@ -28,10 +27,6 @@ const HotkeysListener = ({
   copyTranscriptToClipboard,
 }) => {
   useEffect(() => {
-    if (!hotkeysEnabled) {
-      return undefined;
-    }
-
     const handleKeyDown = (event) => {
       if (
         !event.ctrlKey ||
@@ -68,7 +63,6 @@ const HotkeysListener = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
-    hotkeysEnabled,
     hotkeys,
     toggleListening,
     resetTranscript,
@@ -80,7 +74,6 @@ const HotkeysListener = ({
 };
 
 const mapStateToProps = (state) => ({
-  hotkeysEnabled: state.transcript.hotkeysEnabled,
   hotkeys: state.transcript.hotkeys,
 });
 
